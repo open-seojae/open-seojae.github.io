@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>열린서재 — 저작권이 끝난 문학의 원문과 명작 요약, 공공도서관 대출까지</title>
-<meta name="description" content="퍼블릭 도메인 고전 문학 전문을 전자책 리더로 읽고, 인기 도서의 핵심 요약과 공공 전자도서관 무료 대출 링크를 한곳에서 만나보세요.">
+<meta name="description" content="퍼블릭 도메인 고전 문학 전문을 전자책 리더로 읽고, 인기 도서 98권의 핵심 요약과 공공 전자도서관 무료 대출 링크를 한곳에서 만나보세요.">
 <meta name="theme-color" content="#173e33">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173e33'/%3E%3Cpath d='M8 9.5c2.6-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.4-1.2-8 0v-14zm16 0c-2.6-1.2-5.4-1.2-8 0v14c2.6-1.2 5.4-1.2 8 0v-14z' fill='%23e9dcc4'/%3E%3C/svg%3E">
@@ -26,6 +26,7 @@
     <nav class="header-nav" aria-label="주요 메뉴">
       <a href="#classics">고전 전문</a>
       <a href="#summaries">명작 요약</a>
+      <a href="#finder">빌릴 곳 찾기</a>
       <a href="#about">안내</a>
       <button type="button" class="shelf-btn" id="shelfToggle" aria-expanded="false" aria-controls="myShelf">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5v15l-6-3.6-6 3.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
@@ -40,9 +41,11 @@
   <section class="hero" id="top">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span>퍼블릭 도메인 문학 · 명작 요약</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span>퍼블릭 도메인 문학 · 명작 요약 · 무료 대출</p>
         <h1>책장을 열면,<br><span class="accent">세계가 따라옵니다.</span></h1>
-        <p class="lede">저작권 보호기간이 끝난 한국 문학의 원문을 그대로 읽고,<br class="pc-only"> 지금 읽고 싶은 책은 요약으로 만나 공공도서관에서 빌려보세요.</p>
+        <p class="lede">저작권 보호기간이 끝난 한국 문학 17편의 원문을 그대로 읽고,<br class="pc-only">
+          요즘 읽히는 책 98권은 3줄 요약·핵심 인사이트·독서 가이드로 만나 보세요.<br class="pc-only">
+          목록에 없는 책도 공공도서관에서 무료로 빌릴 곳을 바로 찾아 드립니다.</p>
 
         <form class="search" id="searchForm" role="search">
           <svg class="search-icon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -51,8 +54,8 @@
         </form>
 
         <ul class="hero-stats" aria-label="서재 현황">
-          <li><strong id="statFull">11</strong><span>편의 고전 전문</span></li>
-          <li><strong id="statSummary">16</strong><span>권의 명작 요약</span></li>
+          <li><strong id="statFull">17</strong><span>편의 고전 전문</span></li>
+          <li><strong id="statSummary">98</strong><span>권의 명작 요약</span></li>
           <li><strong>100%</strong><span>합법·무료 열람</span></li>
         </ul>
       </div>
@@ -85,18 +88,64 @@
     </div>
   </section>
 
+  <!-- ============ 이 책 무료로 빌릴 곳 찾기 ============ -->
+  <section class="finder" id="finder">
+    <div class="wrap finder-inner">
+      <div class="finder-copy">
+        <p class="section-kicker">Borrow anywhere</p>
+        <h2>이 책, 무료로 빌릴 곳 찾기</h2>
+        <p class="finder-lede">서가에 없는 책도 괜찮습니다. 제목을 넣으면 <b>국립중앙도서관·책이음·도서관 정보나루</b>와
+          지자체 전자도서관에서 소장·대출 정보를 바로 확인할 수 있는 곳으로 연결해 드립니다.</p>
+      </div>
+      <div class="finder-form-wrap">
+        <form class="finder-form" id="findForm" role="search">
+          <label class="sr-only" for="findInput">빌릴 책 제목</label>
+          <input type="search" id="findInput" placeholder="예: 흔한남매, 트렌드 코리아, 사피엔스…" autocomplete="off">
+          <button type="submit" class="btn primary" id="findBtn">빌릴 곳 찾기</button>
+        </form>
+        <p class="finder-hint" id="findHint">책 제목을 넣으면 6곳의 무료 대출·소장 검색으로 한 번에 이어 드립니다.</p>
+        <div class="finder-results" id="findResults" hidden>
+          <div class="finder-results-head">
+            <strong id="findSubject">‘사피엔스’</strong>
+            <span>를 빌릴 수 있는 곳</span>
+          </div>
+          <div class="finder-links" id="findLinks"></div>
+          <p class="finder-note">도서관마다 회원 가입·본인 인증이 필요하며, 대출 가능 여부는 실시간으로 달라질 수 있습니다.
+            링크는 각 기관의 공식 검색 화면으로 이동합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="filter-bar" id="filterBar">
     <div class="wrap filter-inner">
       <div class="chips" role="group" aria-label="분류 필터">
         <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">전체</button>
-        <button type="button" class="chip" data-filter="full" aria-pressed="false">고전 전문 읽기</button>
-        <button type="button" class="chip" data-filter="summary" aria-pressed="false">명작 요약·대출연결</button>
-        <button type="button" class="chip" data-filter="poetry" aria-pressed="false">시·수필</button>
-        <button type="button" class="chip" data-filter="humanities" aria-pressed="false">인문·자기계발</button>
+        <button type="button" class="chip" data-filter="full" aria-pressed="false">고전 전문</button>
+        <button type="button" class="chip" data-filter="literature" aria-pressed="false">소설·문학</button>
+        <button type="button" class="chip" data-filter="money" aria-pressed="false">재테크·경제</button>
+        <button type="button" class="chip" data-filter="selfhelp" aria-pressed="false">자기계발·심리</button>
+        <button type="button" class="chip" data-filter="humanities" aria-pressed="false">인문·역사</button>
+        <button type="button" class="chip" data-filter="science" aria-pressed="false">과학·기술</button>
+        <button type="button" class="chip" data-filter="essay" aria-pressed="false">시·수필</button>
       </div>
-      <p class="result-count" id="resultCount" aria-live="polite">27권의 책</p>
+      <p class="result-count" id="resultCount" aria-live="polite">115권의 책</p>
     </div>
   </div>
+
+  <!-- ============ 추천 서가 ============ -->
+  <section class="section picks" id="picks">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="section-kicker">Editor's Picks · 먼저 펼쳐 볼 책</p>
+          <h2>요즘 가장 많이 펼쳐지는 책</h2>
+        </div>
+        <p class="section-note">요약·투자·자기계발·소설을 고르게 섞었습니다. 카드를 누르면 3줄 요약과 독서 가이드가 열립니다.</p>
+      </header>
+      <div class="grid picks-grid" id="picksGrid"></div>
+    </div>
+  </section>
 
   <section class="section" id="classics">
     <div class="wrap">
@@ -108,7 +157,7 @@
         <p class="section-note">작가 사후 70년이 지나 누구나 자유롭게 읽을 수 있는 원문입니다. 옮겨 적지 않고 위키문헌 수록본을 그대로 가져왔습니다.</p>
       </header>
       <div class="grid" id="classicsGrid"></div>
-      <p class="empty" id="classicsEmpty" hidden>이 분류에는 아직 고전 전문이 없습니다. 위의 <b>전체</b>나 <b>고전 전문 읽기</b>를 눌러 보세요.</p>
+      <p class="empty" id="classicsEmpty" hidden>이 분류에는 아직 고전 전문이 없습니다. 위의 <b>전체</b>나 <b>고전 전문</b>을 눌러 보세요.</p>
     </div>
   </section>
 
@@ -119,7 +168,7 @@
           <p class="section-kicker">Section 02 · Summary &amp; Library</p>
           <h2>명작 요약과, 무료로 빌려 읽는 길</h2>
         </div>
-        <p class="section-note">현대 도서는 요약과 감상 포인트만 제공합니다. 원문은 공공 전자도서관에서 회원 가입 후 무료로 대출하세요.</p>
+        <p class="section-note">현대 도서는 3줄 요약·핵심 인사이트·대상 독자만 자체 작성해 제공합니다. 원문은 공공 전자도서관에서 무료로 대출하세요.</p>
       </header>
       <div class="grid" id="summaryGrid"></div>
       <p class="empty" id="summaryEmpty" hidden>이 분류에는 아직 요약 도서가 없습니다.</p>
@@ -132,7 +181,11 @@
         <p class="empty-mark">❦</p>
         <h2>서가에서 책을 찾지 못했습니다</h2>
         <p id="noResultsText">다른 검색어로 찾아보시거나 분류를 바꿔 보세요.</p>
-        <button type="button" class="btn primary" id="resetSearch">전체 서가 보기</button>
+        <p class="empty-sub">찾는 책이 서가에 없어도, 공공도서관에서는 빌릴 수 있습니다.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn primary" id="noResultsFind">이 책 무료로 빌릴 곳 찾기</button>
+          <button type="button" class="btn ghost" id="resetSearch">전체 서가 보기</button>
+        </div>
       </div>
     </div>
   </section>
@@ -165,8 +218,9 @@
       </div>
       <ul class="about-list">
         <li><span class="num">01</span><div><strong>고전 전문</strong><p>작가 사후 70년이 지나 퍼블릭 도메인이 된 한국 근현대 문학만 수록했습니다. 출처와 라이선스는 각 작품 하단에 표기했습니다.</p></div></li>
-        <li><span class="num">02</span><div><strong>현대 도서</strong><p>요약·핵심 인사이트·대표 문장만 자체 작성해 제공하며, 본문은 제공하지 않습니다. 대출은 국립중앙도서관·서울도서관·경기도사이버도서관에서 무료로 가능합니다.</p></div></li>
-        <li><span class="num">03</span><div><strong>내 기록</strong><p>찜과 읽기 진행률은 서버가 아닌 이 브라우저(localStorage)에만 저장되어 외부로 전송되지 않습니다.</p></div></li>
+        <li><span class="num">02</span><div><strong>현대 도서 요약</strong><p>3줄 요약·핵심 인사이트·대상 독자는 직접 작성한 감상과 정리이며, 원문 인용은 짧게만 표시합니다. 본문은 제공하지 않습니다.</p></div></li>
+        <li><span class="num">03</span><div><strong>무료 대출 연결</strong><p>국립중앙도서관, 책이음(전국 공공도서관 통합회원), 도서관 정보나루, 지자체 전자도서관으로 연결합니다. 가입·대출은 각 기관의 공식 절차를 따릅니다.</p></div></li>
+        <li><span class="num">04</span><div><strong>내 기록</strong><p>찜과 읽기 진행률은 서버가 아닌 이 브라우저(localStorage)에만 저장되어 외부로 전송되지 않습니다.</p></div></li>
       </ul>
     </div>
   </section>
@@ -182,7 +236,7 @@
     </div>
     <div class="footer-legal">
       <p><b>저작권 안내</b> — 고전 전문은 저작권 보호기간이 만료된 퍼블릭 도메인 작품만 수록했습니다. 원문 출처는 위키문헌(ko.wikisource.org)이며, 각 작품의 라이선스 표기와 작가 사망 연도로 퍼블릭 도메인임을 확인해 옮겼습니다. 일부 시편의 현대어 표기는 위키문헌 기여자의 표기를 따랐습니다(CC BY-SA 4.0).</p>
-      <p>현대 도서는 핵심 요약·인사이트·짧은 인용만 제공하며 원문을 게재하지 않습니다. 도서 대출은 각 공공도서관의 공식 서비스를 이용해 주세요.</p>
+      <p>현대 도서는 핵심 요약·인사이트·독서 가이드만 제공하며 원문을 게재하지 않습니다. 도서 대출은 각 공공도서관의 공식 서비스를 이용해 주세요.</p>
       <p class="copyright">© 2026 열린서재 · 정적 웹사이트 · 개인정보를 수집하지 않습니다.</p>
     </div>
   </div>
@@ -252,6 +306,10 @@
       </div>
     </div>
     <div class="sheet-body">
+      <section class="block guide-block">
+        <h3>독서 가이드</h3>
+        <ul class="guide-list" id="sheetGuide"></ul>
+      </section>
       <section class="block">
         <h3>세 줄 요약</h3>
         <ol class="summary-list" id="sheetSummary"></ol>
@@ -270,6 +328,11 @@
         <p class="loan-hint" id="loanHint"></p>
         <div class="loan-list" id="sheetLoans"></div>
         <p class="loan-note">각 도서관은 회원 가입(본인 인증) 후 전자책을 무료로 대출합니다. 대출 가능 여부는 도서관 사정에 따라 다를 수 있습니다.</p>
+        <button type="button" class="more-libs" id="sheetMoreLibs">다른 도서관에서도 찾기 →</button>
+      </section>
+      <section class="block related-block" id="relatedBlock" hidden>
+        <h3>함께 읽으면 좋은 책</h3>
+        <div class="related-list" id="sheetRelated"></div>
       </section>
     </div>
     <div class="sheet-footer">

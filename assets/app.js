@@ -86,7 +86,7 @@
     var c = coverFor(index);
     var pct = progress[b.id] ? Math.round(progress[b.id].pct || 0) : 0;
     var isFav = !!favs[b.id];
-    var genreLabel = b.kind === 'full' ? b.genre : '명작 요약';
+    var genreLabel = b.genre || (b.kind === 'full' ? '고전' : '요약');
 
     art.innerHTML =
       '<button type="button" class="cover" data-act="open" style="--c1:' + c[0] + ';--c2:' + c[1] + '" aria-label="' +
@@ -149,12 +149,25 @@
   /* ---------------------------------------------------------- 목록 렌더 */
   var state = { filter: 'all', q: '', shelfTab: read(STORE.shelfTab, 'fav') };
 
+  var CATS = {
+    literature: ['novel', 'fiction'],
+    money: ['money', 'business'],
+    selfhelp: ['selfhelp'],
+    humanities: ['humanities'],
+    science: ['science']
+  };
+
   function matches(b) {
     if (!b) return false;
-    if (state.filter === 'full' && b.kind !== 'full') return false;
-    if (state.filter === 'summary' && b.kind !== 'summary') return false;
-    if (state.filter === 'poetry' && !(b.cat === 'poetry' || b.cat === 'essay')) return false;
-    if (state.filter === 'humanities' && !(b.cat === 'humanities' || b.cat === 'selfhelp')) return false;
+    var f = state.filter;
+    if (f === 'full') {
+      if (b.kind !== 'full') return false;
+    } else if (f === 'essay') {
+      if (!(b.cat === 'essay' || b.cat === 'poetry')) return false;
+    } else if (f !== 'all') {
+      var cats = CATS[f] || [];
+      if (cats.indexOf(b.cat) === -1) return false;
+    }
     if (state.q) {
       var q = normalize(state.q);
       if (q && searchText(b).indexOf(q) === -1) return false;
@@ -181,7 +194,7 @@
     $('#summaryEmpty').hidden = sum.length !== 0;
     $('#noResults').hidden = !(full.length === 0 && sum.length === 0);
     if (state.q) {
-      $('#noResultsText').textContent = '“' + state.q + '”에 해당하는 책이 없습니다. 다른 검색어로 찾아보시거나 분류를 바꿔 보세요.';
+      $('#noResultsText').textContent = '“' + state.q + '”에 해당하는 책이 서가에 없습니다. 대신 공공도서관에서 무료로 빌릴 곳을 찾아 드릴 수 있습니다.';
     } else {
       $('#noResultsText').textContent = '이 분류에는 아직 책이 없습니다. 다른 분류를 골라 보세요.';
     }
@@ -190,6 +203,9 @@
     $('#resultCount').textContent = state.q
       ? '“' + state.q + '” 검색 결과 ' + total + '권'
       : total + '권의 책';
+
+    var picksSec = $('#picks');
+    if (picksSec) picksSec.hidden = !!(state.q || state.filter !== 'all');
 
     renderShelf();
     syncFavButtons();
@@ -392,18 +408,39 @@
   var LIBS = [
     {
       key: 'NL', name: '국립중앙도서관', mark: 'N',
-      desc: '통합검색에서 소장자료·전자자료 확인',
+      desc: '전국 도서관 소장자료·전자자료 통합검색',
+      note: '검색 결과에서 소장 도서관과 전자자료를 확인하세요.',
       url: function (t) { return 'https://www.nl.go.kr/NL/contents/search.do?kwd=' + encodeURIComponent(t); }
     },
     {
-      key: 'SL', name: '서울도서관 전자도서관', mark: 'S',
-      desc: '전자책·오디오북 무료 대출 (서울시민)',
-      url: function () { return 'https://ebook.seoul.go.kr'; }
+      key: 'IEUM', name: '책이음', mark: 'ㅊ',
+      desc: '전국 3,000여 공공도서관 통합회원 · 한 장으로 무료 대출',
+      note: '가까운 참여도서관에서 회원증을 만들면 전국에서 대출할 수 있습니다.',
+      url: function () { return 'https://books.nl.go.kr/one/main/index.do'; }
+    },
+    {
+      key: 'D4L', name: '도서관 정보나루', mark: 'D',
+      desc: '도서별 대출·이용 데이터와 우리 동네 도서관 찾기',
+      note: '도서명이 입력된 채 열립니다. 검색을 누르면 판본별 대출 기록이 나옵니다.',
+      url: function (t) { return 'https://www.data4library.kr/bookL?title=' + encodeURIComponent(t); }
+    },
+    {
+      key: 'KYOBO', name: '교보문고 전자도서관', mark: 'K',
+      desc: '지자체·학교·기업 도서관 전자책 (소속 도서관 선택 후 로그인)',
+      note: '이용 중인 지역 도서관을 목록에서 고르세요.',
+      url: function () { return 'https://ebook.kyobobook.co.kr/dig/pnd/welcome'; }
+    },
+    {
+      key: 'SEOUL', name: '서울도서관 전자도서관', mark: 'S',
+      desc: '서울시민 무료 전자책·오디오북',
+      note: '서울시민 인증 후 대출할 수 있습니다.',
+      url: function () { return 'https://ebook.seoul.go.kr/'; }
     },
     {
       key: 'GG', name: '경기도사이버도서관', mark: 'G',
-      desc: '전자책·구독형 무료 대출 (경기도민)',
-      url: function () { return 'https://www.library.kr'; }
+      desc: '경기도민 무료 전자책·구독형 대출',
+      note: '경기도민 인증 후 대출할 수 있습니다.',
+      url: function () { return 'https://www.library.kr/'; }
     }
   ];
 
@@ -420,6 +457,10 @@
     $('#sheetGenre').textContent = b.genre;
     $('#sheetCoverTitle').textContent = b.title;
     $('#sheetKicker').textContent = '명작 요약 · ' + b.genre;
+    $('#sheetGuide').innerHTML =
+      '<li><strong>난이도</strong><span>' + (b.level || '보통') + '</span></li>' +
+      '<li><strong>이런 분께</strong><span>' + (b.forWhom || '처음 이 책을 만나는 사람') + '</span></li>' +
+      '<li><strong>분량</strong><span>요약 3분 · 원서는 천천히</span></li>';
     $('#sheetTitle').textContent = b.title;
     $('#sheetMeta').textContent = b.author + ' · ' + b.year;
     $('#sheetTags').innerHTML = (b.tags || []).map(function (t) {
@@ -436,7 +477,7 @@
       : '작품의 핵심을 정리한 문장입니다.';
 
     $('#loanHint').textContent = '“' + b.title + '”을(를) 소장한 공공 전자도서관입니다. 회원 가입 후 무료로 대출할 수 있습니다.';
-    $('#sheetLoans').innerHTML = LIBS.map(function (lib) {
+    $('#sheetLoans').innerHTML = LIBS.slice(0, 4).map(function (lib) {
       return '<a class="loan-link" href="' + lib.url(b.title) + '" target="_blank" rel="noopener">' +
         '<span class="loan-mark">' + lib.mark + '</span>' +
         '<span class="loan-text"><strong>' + lib.name + '</strong><span>' + lib.desc + '</span></span>' +
@@ -444,6 +485,19 @@
         '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '</span></a>';
     }).join('');
+
+    var rel = (b.related || []).map(bookById).filter(Boolean);
+    var relBox = $('#relatedBlock');
+    if (rel.length) {
+      relBox.hidden = false;
+      $('#sheetRelated').innerHTML = rel.map(function (r) {
+        return '<button type="button" class="related-chip" data-related="' + r.id + '">' +
+          '<span>' + r.title + '</span><em>' + r.author + '</em></button>';
+      }).join('');
+    } else {
+      relBox.hidden = true;
+      $('#sheetRelated').innerHTML = '';
+    }
 
     updateSheetFav(b.id);
     sheetEl.hidden = false;
@@ -481,6 +535,92 @@
   $('#sheetFav').addEventListener('click', function () {
     if (sheetBook) toggleFav(sheetBook.id);
   });
+
+  $('#sheetRelated').addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-related]');
+    if (!el) return;
+    var next = bookById(el.dataset.related);
+    if (next) openSheet(next, false);
+  });
+
+  $('#sheetMoreLibs').addEventListener('click', function () {
+    var title = sheetBook ? sheetBook.title : '';
+    closeSheet();
+    openFinder(title, false);
+  });
+
+  /* ---------------------------------------------------------- 빌릴 곳 찾기 */
+  var PICKS = ['money-psychology', 'sapiens', 'homo-deus', 'atomic-habits',
+               'human-acts', 'convenience-store', 'investing-thoughts', 'mindset'];
+
+  function loanLinkHtml(lib, title) {
+    return '<a class="loan-link" href="' + lib.url(title) + '" target="_blank" rel="noopener">' +
+      '<span class="loan-mark">' + lib.mark + '</span>' +
+      '<span class="loan-text"><strong>' + lib.name + '</strong><span>' + lib.desc + '</span>' +
+      '<em class="loan-note-small">' + lib.note + '</em></span>' +
+      '<span class="loan-arrow">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</span></a>';
+  }
+
+  var findTitle = '';
+
+  function renderFinder(title) {
+    findTitle = title;
+    var box = $('#findResults');
+    if (!title) { box.hidden = true; return; }
+    $('#findSubject').textContent = '‘' + title + '’';
+    $('#findLinks').innerHTML = LIBS.map(function (lib) { return loanLinkHtml(lib, title); }).join('');
+    box.hidden = false;
+  }
+
+  function openFinder(title, shouldScroll) {
+    if (typeof title === 'string' && title.trim()) {
+      $('#findInput').value = title.trim();
+      renderFinder(title.trim());
+    }
+    if (shouldScroll !== false) {
+      var sec = $('#finder');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () {
+        var inp = $('#findInput');
+        if (inp && document.activeElement !== inp && window.innerWidth > 760) inp.focus({ preventScroll: true });
+      }, 420);
+    }
+  }
+
+  $('#findForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('#findInput').value.trim();
+    if (!v) {
+      $('#findHint').textContent = '책 제목을 먼저 입력해 주세요. 예: 사피엔스, 트렌드 코리아 2026';
+      $('#findInput').focus();
+      return;
+    }
+    $('#findHint').textContent = '아래 6곳에서 ‘' + v + '’을(를) 찾아보세요.';
+    renderFinder(v);
+  });
+
+  $('#findInput').addEventListener('input', function () {
+    if (!$('#findResults').hidden) renderFinder(this.value.trim());
+  });
+
+  $('#noResultsFind').addEventListener('click', function () {
+    openFinder(state.q || '');
+  });
+
+  // 추천 서가 (한 번만 렌더)
+  function renderPicks() {
+    var grid = $('#picksGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    PICKS.forEach(function (id) {
+      var b = bookById(id);
+      if (!b) return;
+      grid.appendChild(cardEl(b, DATA.indexOf(b)));
+    });
+    syncFavButtons();
+  }
 
   /* ---------------------------------------------------------- 검색·필터 */
   var searchInput = $('#searchInput');
@@ -585,5 +725,6 @@
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 
+  renderPicks();
   render();
 })();
