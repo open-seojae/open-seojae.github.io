@@ -111,6 +111,17 @@ PC 1280×900 · 모바일 390×844 실제 Chromium:
 - 빌린 책 추천: 가호 기준 4권, 이유 문구·교보 링크·상세 시트 열기 확인
 - 스크린샷: `shots/up-pc-top.png`, `up-pc-best.png`, `up-pc-best-field.png`, `up-pc-sheet.png`, `up-pc-loan-form.png`, `up-pc-loans.png`, `up-pc-recs.png`, `up-pc-timer.png`, `up-pc-finished.png`, `up-pc-cert.png`, `up-pc-loan-done.png`, `up-pc-finder.png` (+ `up-mobile-*` 동일)
 
+### 2026-12-07 라이브 검증 (build/verify_live_upgrade.py)
+
+배포된 https://open-seojae.github.io/ 를 PC 1280·모바일 390에서 다시 검증했습니다.
+
+- 콘솔 오류·경고 **0건**, 페이지 예외 **0건**, 실패 응답 **0건**, 가로 스크롤 **0px**
+- 도서 143권, 베스트셀러 30권, 빌린 책 추천 4권, 타이머 누적, 14일 챌린지, 완독 처리
+- 완독 인증 카드 **1080×1350 PNG** 다운로드 확인
+- 전자책 디렉터리 22곳(경남 5곳), 종이책·조회 항목 문구 없음
+- 라이브 스크린샷: `shots-live/up-live-pc-*.png`, `shots-live/up-live-mobile-*.png`
+- 배포 커밋 `ae2aa9a`
+
 ### 2026-12-07 전자도서관 디렉터리 (build/test_libs.py)
 
 - 카드 **22곳**(경남대표도서관·경남통합전자도서관 포함), 경남 필터 5곳

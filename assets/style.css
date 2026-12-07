@@ -1046,8 +1046,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   .loan-form-grid{grid-template-columns:1fr 1fr;gap:9px}
   .loan-field.wide{grid-column:span 2}
   .loan-item{flex-direction:column;gap:10px;padding:13px 14px}
-  .loan-item-actions{flex-direction:row;width:100%}
-  .loan-item-actions .loan-act{flex:1}
+  .loan-item-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;min-width:0}
+  .loan-item-actions .loan-act{width:100%;padding:7px 4px;font-size:10.9px;white-space:nowrap}
   .loan-progress{max-width:none}
   .dday{font-size:10px}
 }
