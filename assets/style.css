@@ -1122,3 +1122,76 @@ ul,ol{margin:0;padding:0;list-style:none}
   .loan-timer{gap:8px}
   .timer-clock{font-size:10.8px}
 }
+
+/* ================================================= 몰입 명작 전문 (신규) */
+.section.hot{
+  background:
+    radial-gradient(1200px 380px at 15% -10%, rgba(214,148,74,.16), transparent 60%),
+    linear-gradient(180deg,#faf6ec 0%,#f4ecdd 100%);
+  border-top:1px solid rgba(31,74,61,.08);
+  border-bottom:1px solid rgba(31,74,61,.08);
+  padding-top:44px;
+}
+.hot-head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.hot-sub{font-size:13px;letter-spacing:.02em;color:#a9762f;font-weight:600}
+.hot-grid .book-card{box-shadow:0 10px 26px rgba(38,40,31,.07)}
+.badge-read{
+  position:absolute;right:12px;bottom:12px;padding:3px 9px;border-radius:999px;
+  background:linear-gradient(135deg,#e8a33d,#c9762a);color:#fff;font-size:10px;font-weight:700;
+  letter-spacing:.02em;box-shadow:0 4px 10px rgba(180,110,30,.35);
+}
+.badge-original{
+  position:absolute;left:12px;top:12px;padding:3px 9px;border-radius:999px;
+  background:linear-gradient(135deg,#6b4fa8,#3f2f72);color:#fff;font-size:9.5px;font-weight:700;
+  letter-spacing:.02em;
+}
+.cover .badge-read + .badge-original{top:auto}
+.chip.chip-hot.is-active{background:linear-gradient(135deg,#c9762a,#8a4b31);border-color:#a95f22}
+.chip.chip-best.is-active{background:var(--green)}
+
+/* 더 보기 */
+.more-shelf{padding:26px 0 34px}
+.more-inner{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+  background:#fffdf7;border:1px solid rgba(31,74,61,.12);border-radius:16px;padding:20px 22px}
+.more-inner strong{font-size:15px;color:var(--green)}
+.more-inner p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.more-actions{display:flex;flex-wrap:wrap;gap:8px}
+.finder-jump{border:0;background:none;padding:0;cursor:pointer;font:inherit}
+
+/* 시트 안 전자도서관 */
+.sheet-libs{margin-top:18px;border-top:1px dashed rgba(31,74,61,.16);padding-top:16px}
+.sheet-libs-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:10px}
+.sheet-libs-head strong{font-size:14px;color:var(--green)}
+.sheet-libs-head span{font-size:12px;color:var(--muted)}
+.sheet-lib-chips{margin-bottom:10px}
+.sheet-lib-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sheet-lib-item{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 12px;border:1px solid rgba(31,74,61,.1);border-radius:11px;background:#fdfbf4}
+.sheet-lib-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sheet-lib-info strong{font-size:13px;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-lib-info span{font-size:11.5px;color:var(--muted)}
+.sheet-lib-go{flex:none;font-size:12px;font-weight:600;color:var(--green);border:1px solid rgba(31,74,61,.2);
+  padding:6px 10px;border-radius:999px;background:#fff}
+.sheet-lib-go.kyobo{background:linear-gradient(135deg,#1f4a3d,#2b6a52);color:#fff;border-color:transparent}
+
+/* 리더기 장 이동 */
+.reader-bottom{gap:10px;flex-wrap:wrap}
+.reader-chapter-nav{display:flex;align-items:center;gap:6px;flex:1 1 220px;min-width:0}
+.chap-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(31,74,61,.18);
+  background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer}
+.chap-btn:disabled{opacity:.32;cursor:default}
+.chap-select{flex:1 1 auto;min-width:0;max-width:320px;height:30px;border-radius:999px;
+  border:1px solid rgba(31,74,61,.18);background:transparent;color:inherit;font:inherit;
+  font-size:12px;padding:0 10px;text-overflow:ellipsis}
+.reader-time{font-size:11.5px;opacity:.72;white-space:nowrap}
+.reader-loan-btn{border:1px solid rgba(31,74,61,.22);background:transparent;color:inherit;
+  border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
+@media (max-width:640px){
+  .badge-read,.badge-original{font-size:9px;padding:2px 7px}
+  .badge-original{left:9px;top:9px}
+  .badge-read{right:9px;bottom:9px}
+  .reader-chapter-nav{flex-basis:100%}
+  .chap-select{max-width:none}
+  .reader-bottom .reader-hint{display:none}
+  .more-inner{padding:16px 16px}
+}

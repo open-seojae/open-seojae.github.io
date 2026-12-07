@@ -72,3 +72,28 @@
 - 경남통합전자도서관: 경남대표도서관 자주하는질문(소장형·구독형 안내, 교보문고 전자도서관 앱에서 도서관명 ‘경남통합전자도서관(구독)’ 검색) — https://lib.gyeongnam.go.kr/ , https://elib.gyeongnam.go.kr/ (2026-12-07 접속 불안정, 502 확인)
 - 김해통합도서관: 도서관 이용안내 > 회원가입안내(도서관 방문·신분증으로 첫 정회원 인증, 대출 10권·14일) — https://lib.gimhae.go.kr/00076/00077.web
 - 경남대표도서관 소장자료 검색 URL(책 제목 쿼리): https://lib.gyeongnam.go.kr/index.lib?menuCd=DOM_000000201001014000&search_select=search_title&search_text=제목
+
+## 2026-12-07 추가 · 몰입 명작 전문 13편 (추리·SF·스릴러·소설)
+
+원작이 퍼블릭 도메인임을 확인한 작품만 골라, 열린서재가 한국어로 옮겨 실었습니다.
+(번역 저작권은 열린서재에 있으며, 원작자 사망 70년 경과로 원문 자체는 자유 이용 가능)
+
+| 작품 | 원작자(사망) | 원작 출처 |
+|---|---|---|
+| 셜록 홈즈: 보헤미아의 스캔들 | 아서 코난 도일 (1930) | Project Gutenberg #1661 《The Adventures of Sherlock Holmes》 |
+| 셜록 홈즈: 붉은 머리 연맹 | 아서 코난 도일 (1930) | Project Gutenberg #1661 |
+| 셜록 홈즈: 푸른 카벙클 | 아서 코난 도일 (1930) | Project Gutenberg #1661 |
+| 괴도 뤼팽: 신사의 체포 | 모리스 르블랑 (1941) | Project Gutenberg #6133 《The Extraordinary Adventures of Arsène Lupin》 |
+| 검은 고양이 | 에드거 앨런 포 (1849) | Project Gutenberg #2148 《Works of Edgar Allan Poe Vol.2》 |
+| 모르그 가의 살인 사건 | 에드거 앨런 포 (1849) | Project Gutenberg #2147 《Works of Edgar Allan Poe Vol.1》 |
+| 고자질하는 심장 | 에드거 앨런 포 (1849) | Project Gutenberg #2148 |
+| 아몬틸라도의 술통 | 에드거 앨런 포 (1849) | Project Gutenberg #2148 |
+| 마지막 잎새 | 오 헨리 (1910) | Project Gutenberg #3707 《The Trimmed Lamp》 |
+| 크리스마스 선물 | 오 헨리 (1910) | Project Gutenberg #2776 《The Four Million》 |
+| 라쇼몽 | 아쿠타가와 류노스케 (1927) | 아오조라 문고 《羅生門》 (000879/127_15260) |
+| 덤불 속 | 아쿠타가와 류노스케 (1927) | 아오조라 문고 《藪の中》 (000879/179_15255) |
+| 손말 (오리지널) | 열린서재 오리지널 (2026) | 열린서재가 직접 쓴 창작 단편, 등장인물·사건 모두 허구 |
+
+- 원문 대조: 각 작품은 위 원문을 읽고 한국어로 옮겼으며, 인용부호·장 구분은 읽기 편하도록 정리했습니다.
+- 저작권이 남은 현대 장편(예: 《위대한 개츠비》, 《지킬 박사와 하이드》 등)은 완역본을 새로 만들지 않고
+  다음 추가 후보로만 남겼습니다. 요약과 대출 연결은 기존 코너에서 제공합니다.
