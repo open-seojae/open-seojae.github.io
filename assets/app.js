@@ -7,7 +7,8 @@
     fav: 'yeollin.fav.v1',
     prog: 'yeollin.progress.v1',
     pref: 'yeollin.pref.v1',
-    shelfTab: 'yeollin.shelfTab.v1'
+    shelfTab: 'yeollin.shelfTab.v1',
+    loans: 'yeollin.loans.v1'
   };
 
   var COVERS = [
@@ -32,6 +33,8 @@
 
   var favs = read(STORE.fav, {});
   var progress = read(STORE.prog, {});
+  var loans = read(STORE.loans, []);
+  if (!Array.isArray(loans)) loans = [];
   var prefs = read(STORE.pref, { size: 'md', theme: 'light' });
   if (!prefs.size) prefs.size = 'md';
   if (!prefs.theme) prefs.theme = 'light';
@@ -68,6 +71,44 @@
     toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2200);
   }
 
+  /* ---------------------------------------------------------- 제목 복사·경남 전자도서관 */
+  var ELIB_URL = 'https://elib.gyeongnam.go.kr/';
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyTitle(title) {
+    var done = function () { toast('“' + title + '” 제목을 복사했습니다. 검색창에 붙여넣으세요.'); };
+    var fail = function () { toast('복사가 안 되면 제목을 직접 입력해 주세요: ' + title); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(title).then(done, function () { legacyCopy(title) ? done() : fail(); });
+      } else {
+        legacyCopy(title) ? done() : fail();
+      }
+    } catch (e) {
+      legacyCopy(title) ? done() : fail();
+    }
+  }
+
+  function openElib(title) {
+    var t = String(title || '').trim();
+    if (t) copyTitle(t);
+    else toast('경남통합전자도서관을 새 창으로 엽니다.');
+  }
+
   /* ---------------------------------------------------------- 카드 */
   function iconFav(filled) {
     return '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 4h10.5A1.5 1.5 0 0 1 18 5.5v15l-6-3.6-6 3.6z" fill="' +
@@ -79,9 +120,10 @@
 
   function cardEl(b, index) {
     var art = document.createElement('article');
-    art.className = 'book-card';
+    art.className = 'book-card' + (b.best ? ' is-best' : '');
     art.dataset.id = b.id;
     art.dataset.kind = b.kind;
+    if (b.best) art.dataset.best = '1';
 
     var c = coverFor(index);
     var pct = progress[b.id] ? Math.round(progress[b.id].pct || 0) : 0;
@@ -98,7 +140,8 @@
       '</button>' +
       '<div class="card-body">' +
         '<h3 class="card-title">' + b.title + '</h3>' +
-        '<p class="card-meta">' + b.author + ' · ' + b.year + '</p>' +
+        '<p class="card-meta">' + b.author + ' · ' +
+          (b.best ? b.best.pub.split(' · ')[0] : b.year) + '</p>' +
         '<p class="card-blurb">' + b.blurb + '</p>' +
         '<div class="card-tags">' + (b.tags || []).slice(0, 3).map(function (t) {
           return '<span class="tag">' + t + '</span>';
@@ -147,7 +190,7 @@
   }
 
   /* ---------------------------------------------------------- 목록 렌더 */
-  var state = { filter: 'all', q: '', shelfTab: read(STORE.shelfTab, 'fav') };
+  var state = { filter: 'all', q: '', shelfTab: read(STORE.shelfTab, 'fav'), bestField: 'all' };
 
   var CATS = {
     literature: ['novel', 'fiction'],
@@ -160,7 +203,10 @@
   function matches(b) {
     if (!b) return false;
     var f = state.filter;
-    if (f === 'full') {
+    if (f === 'best') {
+      if (!b.best) return false;
+      if (state.bestField && state.bestField !== 'all' && b.best.field !== state.bestField) return false;
+    } else if (f === 'full') {
       if (b.kind !== 'full') return false;
     } else if (f === 'essay') {
       if (!(b.cat === 'essay' || b.cat === 'poetry')) return false;
@@ -176,6 +222,23 @@
   }
 
   function render() {
+    var bestSec = $('#bestsellers');
+    if (state.filter === 'best') {
+      if (bestSec) bestSec.hidden = false;
+      renderBest();
+      $('#classics').hidden = true;
+      $('#summaries').hidden = true;
+      $('#noResults').hidden = true;
+      $('#picks').hidden = true;
+      $('#resultCount').textContent = state.q
+        ? '“' + state.q + '” 베스트셀러 ' + bestShown + '권'
+        : '베스트셀러 ' + bestShown + '권';
+      renderShelf();
+      syncFavButtons();
+      return;
+    }
+    if (bestSec) bestSec.hidden = true;
+
     var full = [], sum = [];
     DATA.forEach(function (b, i) {
       if (!matches(b)) return;
@@ -211,6 +274,58 @@
     syncFavButtons();
   }
 
+  /* ---------------------------------------------------------- 베스트셀러 */
+  var BEST = DATA.filter(function (b) { return !!b.best; });
+  var BEST_FIELDS = [
+    { key: 'all', label: '전체' },
+    { key: '소설·문학', label: '소설·문학' },
+    { key: '경제·재테크', label: '경제·재테크' },
+    { key: '자기계발', label: '자기계발' },
+    { key: '인문·심리', label: '인문·심리' },
+    { key: '에세이', label: '에세이' }
+  ];
+  var bestShown = BEST.length;
+
+  function renderBest() {
+    var grid = $('#bestGrid');
+    if (!grid) return;
+    var list = BEST.filter(function (b) {
+      if (state.bestField !== 'all' && b.best.field !== state.bestField) return false;
+      if (state.q) {
+        var q = normalize(state.q);
+        if (q && searchText(b).indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    bestShown = list.length;
+    grid.innerHTML = '';
+    list.forEach(function (b) { grid.appendChild(cardEl(b, DATA.indexOf(b))); });
+    grid.hidden = list.length === 0;
+    if ($('#bestEmpty')) $('#bestEmpty').hidden = list.length !== 0;
+    $('#bestCount').textContent = list.length + '권';
+
+    var box = $('#bestFields');
+    if (box && !box.dataset.ready) {
+      box.innerHTML = BEST_FIELDS.map(function (f) {
+        var n = f.key === 'all' ? BEST.length : BEST.filter(function (b) { return b.best.field === f.key; }).length;
+        return '<button type="button" class="lib-chip best-chip' + (f.key === state.bestField ? ' is-active' : '') + '" data-field="' + f.key + '" aria-pressed="' + (f.key === state.bestField ? 'true' : 'false') + '">' +
+          f.label + '<span>' + n + '</span></button>';
+      }).join('');
+      box.dataset.ready = '1';
+      $$('.best-chip', box).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.bestField = btn.dataset.field;
+          $$('.best-chip', box).forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          renderBest();
+        });
+      });
+    }
+  }
+
   function syncFavButtons() {
     $$('.book-card').forEach(function (art) {
       var b = bookById(art.dataset.id);
@@ -221,7 +336,20 @@
   function renderShelf() {
     var grid = $('#shelfGrid');
     var empty = $('#shelfEmpty');
+    var panel = $('#loansPanel');
     var ids;
+
+    if (state.shelfTab === 'loans') {
+      grid.hidden = true;
+      grid.innerHTML = '';
+      empty.hidden = true;
+      panel.hidden = false;
+      renderLoans();
+      updateLoanTabCount();
+      return;
+    }
+    panel.hidden = true;
+
     if (state.shelfTab === 'fav') {
       ids = Object.keys(favs).filter(function (id) { return favs[id] && bookById(id); });
       empty.textContent = '아직 찜한 책이 없습니다. 책 카드의 책갈피를 눌러 보세요.';
@@ -248,6 +376,7 @@
     var favCount = Object.keys(favs).filter(function (id) { return favs[id] && bookById(id); }).length;
     $('#shelfCount').textContent = favCount;
     $('#shelfCount').hidden = favCount === 0;
+    updateLoanTabCount();
     syncFavButtons();
   }
 
@@ -431,6 +560,12 @@
       url: function () { return 'https://ebook.kyobobook.co.kr/dig/pnd/welcome'; }
     },
     {
+      key: 'GN', name: '경남대표도서관', mark: '경',
+      desc: '경남도민 정회원 · 소장자료와 전자책 검색',
+      note: '책 제목이 입력된 검색 결과가 열립니다. 전자책은 자료유형 E-BOOK으로 표시됩니다.',
+      url: function (t) { return 'https://lib.gyeongnam.go.kr/index.lib?menuCd=DOM_000000201001014000&search_select=search_title&search_text=' + encodeURIComponent(t); }
+    },
+    {
       key: 'SEOUL', name: '서울도서관 전자도서관', mark: 'S',
       desc: '서울시민 무료 전자책·오디오북',
       note: '서울시민 인증 후 대출할 수 있습니다.',
@@ -456,7 +591,19 @@
 
     $('#sheetGenre').textContent = b.genre;
     $('#sheetCoverTitle').textContent = b.title;
-    $('#sheetKicker').textContent = '명작 요약 · ' + b.genre;
+    $('#sheetKicker').textContent = b.best ? '베스트셀러 · ' + b.best.field : '명작 요약 · ' + b.genre;
+    var bestBlock = $('#sheetBestBlock');
+    if (b.best) {
+      bestBlock.hidden = false;
+      $('#sheetBestBasis').textContent = b.best.basis;
+      $('#sheetBestPoints').innerHTML = b.best.points.map(function (p) {
+        return '<li>' + p + '</li>';
+      }).join('');
+      $('#sheetBestWhy').textContent = b.best.why;
+      $('#sheetBestPub').textContent = '출판 정보 · ' + b.best.pub;
+    } else {
+      bestBlock.hidden = true;
+    }
     $('#sheetGuide').innerHTML =
       '<li><strong>난이도</strong><span>' + (b.level || '보통') + '</span></li>' +
       '<li><strong>이런 분께</strong><span>' + (b.forWhom || '처음 이 책을 만나는 사람') + '</span></li>' +
@@ -477,6 +624,7 @@
       : '작품의 핵심을 정리한 문장입니다.';
 
     $('#loanHint').textContent = '“' + b.title + '”을(를) 소장한 공공 전자도서관입니다. 회원 가입 후 무료로 대출할 수 있습니다.';
+    $('#sheetElib').dataset.title = b.title;
     $('#sheetLoans').innerHTML = LIBS.slice(0, 4).map(function (lib) {
       return '<a class="loan-link" href="' + lib.url(b.title) + '" target="_blank" rel="noopener">' +
         '<span class="loan-mark">' + lib.mark + '</span>' +
@@ -500,6 +648,8 @@
     }
 
     updateSheetFav(b.id);
+    $('#sheetLoanRecord').dataset.id = b.id;
+    $('#sheetLoanRecord').dataset.title = b.title;
     sheetEl.hidden = false;
     document.body.classList.add('is-locked');
     $('.sheet-body').scrollTop = 0;
@@ -536,6 +686,16 @@
     if (sheetBook) toggleFav(sheetBook.id);
   });
 
+  $('#sheetLoanRecord').addEventListener('click', function () {
+    var title = sheetBook ? sheetBook.title : this.dataset.title || '';
+    closeSheet();
+    setTimeout(function () { openLoansFor(title); }, 80);
+  });
+
+  $('#sheetElib').addEventListener('click', function () {
+    openElib(this.dataset.title || (sheetBook && sheetBook.title) || '');
+  });
+
   $('#sheetRelated').addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-related]');
     if (!el) return;
@@ -570,9 +730,20 @@
     var box = $('#findResults');
     if (!title) { box.hidden = true; return; }
     $('#findSubject').textContent = '‘' + title + '’';
+    $('#findQuick').innerHTML =
+      '<a class="finder-quick-btn gn" href="' + ELIB_URL + '" target="_blank" rel="noopener" data-quick="elib">' +
+        '<span>경남</span><strong>경남통합전자도서관에서 찾기</strong><em>제목 복사 + 공식 사이트 열기</em></a>' +
+      '<a class="finder-quick-btn kyobo" href="https://ebook.kyobobook.co.kr/dig/pnd/welcome" target="_blank" rel="noopener">' +
+        '<span>교보</span><strong>교보문고 전자도서관 바로가기</strong><em>소속 도서관 선택 후 로그인</em></a>';
     $('#findLinks').innerHTML = LIBS.map(function (lib) { return loanLinkHtml(lib, title); }).join('');
     box.hidden = false;
   }
+
+  $('#findQuick').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-quick="elib"]');
+    if (!btn) return;
+    openElib(findTitle);
+  });
 
   function openFinder(title, shouldScroll) {
     if (typeof title === 'string' && title.trim()) {
@@ -727,6 +898,7 @@
 
   $('#searchForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (state.filter === 'best') setFilter('all');
     state.q = searchInput.value.trim();
     render();
     if (state.q) {
@@ -739,10 +911,20 @@
     clearTimeout(searchTimer);
     var v = searchInput.value.trim();
     searchTimer = setTimeout(function () {
+      if (state.filter === 'best') setFilter('all');
       state.q = v;
       render();
     }, 140);
   });
+
+  function setFilter(f) {
+    state.filter = f;
+    $$('.chip').forEach(function (c) {
+      var on = c.dataset.filter === f;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
 
   $$('.chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
@@ -753,8 +935,38 @@
         c.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       render();
-      var first = $('#classics').hidden ? $('#summaries') : $('#classics');
-      if (first && !first.hidden) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (state.filter === 'best') {
+        var bs = $('#bestsellers');
+        if (bs) bs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        var first = $('#classics').hidden ? $('#summaries') : $('#classics');
+        if (first && !first.hidden) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // 헤더의 베스트셀러 링크 → 베스트셀러 보기
+  $$('.header-nav a[href="#bestsellers"]').forEach(function (link) {
+    link.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      setFilter('best');
+      state.q = '';
+      searchInput.value = '';
+      render();
+      var bs = $('#bestsellers');
+      if (bs) bs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // 다른 메뉴를 누르면 베스트셀러 전용 보기에서 전체 보기로 돌아간다
+  $$('.header-nav a[href]:not([href="#bestsellers"])').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (state.filter === 'best') {
+        setFilter('all');
+        state.q = '';
+        searchInput.value = '';
+        render();
+      }
     });
   });
 
@@ -793,6 +1005,231 @@
     });
   });
 
+  /* ---------------------------------------------------------- 내 대출함 */
+  var LOAN_DAYS = 14;
+  var loanEditing = null;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayISO() { return isoOf(new Date()); }
+  function parseISO(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addDaysISO(s, n) {
+    var d = parseISO(s) || new Date();
+    d.setDate(d.getDate() + n);
+    return isoOf(d);
+  }
+  function diffDays(s) {
+    var d = parseISO(s);
+    if (!d) return null;
+    var t = new Date();
+    var base = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((d - base) / 86400000);
+  }
+  function fmtDate(s) {
+    var d = parseISO(s);
+    return d ? d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) : '—';
+  }
+  function ddayInfo(s) {
+    var n = diffDays(s);
+    if (n === null) return { label: '날짜 없음', cls: 'none' };
+    if (n > 0) return { label: 'D-' + n, cls: 'left' };
+    if (n === 0) return { label: '오늘 반납', cls: 'today' };
+    return { label: '연체 ' + (-n) + '일', cls: 'over' };
+  }
+  function activeLoans() {
+    return loans.filter(function (l) { return !l.returned; })
+      .sort(function (a, b) { return String(a.due).localeCompare(String(b.due)); });
+  }
+  function doneLoans() {
+    return loans.filter(function (l) { return l.returned; })
+      .sort(function (a, b) { return String(b.returnedAt || '').localeCompare(String(a.returnedAt || '')); });
+  }
+  function clampPct(v) {
+    var n = Math.round(Number(v) || 0);
+    return Math.max(0, Math.min(100, n));
+  }
+
+  function loanCardHTML(l) {
+    var dd = l.returned ? { label: '반납 완료', cls: 'done' } : ddayInfo(l.due);
+    var pct = clampPct(l.progress);
+    return '<article class="loan-item' + (l.returned ? ' is-done' : '') + '" data-loan="' + esc(l.id) + '">' +
+      '<div class="loan-item-main">' +
+        '<div class="loan-item-head">' +
+          '<strong>' + esc(l.title) + '</strong>' +
+          '<span class="dday ' + dd.cls + '">' + dd.label + '</span>' +
+        '</div>' +
+        '<p class="loan-item-meta">' + esc(l.lib || '도서관 미입력') + '</p>' +
+        '<p class="loan-item-dates">대출 ' + fmtDate(l.start) + ' · 반납 예정 ' + fmtDate(l.due) +
+          (l.returned ? ' · 반납 완료 ' + fmtDate(l.returnedAt) : '') + '</p>' +
+        (l.memo ? '<p class="loan-memo">' + esc(l.memo) + '</p>' : '') +
+        '<div class="loan-progress" aria-label="읽은 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span><em>' + pct + '%</em></div>' +
+      '</div>' +
+      '<div class="loan-item-actions">' +
+        (l.returned
+          ? '<button type="button" class="loan-act" data-act="undo">반납 취소</button>'
+          : '<button type="button" class="loan-act" data-act="edit">수정</button>' +
+            '<button type="button" class="loan-act primary" data-act="return">반납 완료</button>') +
+        '<button type="button" class="loan-act danger" data-act="delete">삭제</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderLoans() {
+    var act = activeLoans(), done = doneLoans();
+    $('#loanActiveCount').textContent = String(act.length);
+    $('#loanDoneCount').textContent = String(done.length);
+    $('#loanActiveList').innerHTML = act.map(loanCardHTML).join('');
+    $('#loanDoneList').innerHTML = done.map(loanCardHTML).join('');
+    $('#loanActiveEmpty').hidden = act.length !== 0;
+    $('#loanDoneEmpty').hidden = done.length !== 0;
+    var soon = act.length ? ddayInfo(act[0].due).label : '';
+    $('#loansSummary').textContent = act.length
+      ? '대출 중 ' + act.length + '권 · 가장 급한 반납 ' + soon
+      : '대출 중인 책이 없습니다.';
+    bindLoanActions();
+    updateLoanTabCount();
+  }
+
+  function bindLoanActions() {
+    $$('.loan-item').forEach(function (card) {
+      card.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-act]');
+        if (!btn) return;
+        var id = card.dataset.loan;
+        var l = loans.filter(function (x) { return x.id === id; })[0];
+        if (!l) return;
+        var act = btn.dataset.act;
+        if (act === 'edit') editLoan(l);
+        else if (act === 'return') {
+          l.returned = true;
+          l.returnedAt = todayISO();
+          write(STORE.loans, loans);
+          renderLoans();
+          toast('“' + l.title + '”을 반납 완료로 기록했습니다.');
+        } else if (act === 'undo') {
+          l.returned = false;
+          delete l.returnedAt;
+          write(STORE.loans, loans);
+          renderLoans();
+          toast('반납 기록을 되돌렸습니다.');
+        } else if (act === 'delete') {
+          if (!window.confirm('“' + l.title + '” 대출 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+          loans = loans.filter(function (x) { return x.id !== id; });
+          write(STORE.loans, loans);
+          if (loanEditing === id) resetLoanForm();
+          renderLoans();
+          toast('대출 기록을 삭제했습니다.');
+        }
+      });
+    });
+  }
+
+  function editLoan(l) {
+    loanEditing = l.id;
+    $('#loanId').value = l.id;
+    $('#loanTitle').value = l.title || '';
+    $('#loanLib').value = l.lib || '';
+    $('#loanStart').value = l.start || todayISO();
+    $('#loanDue').value = l.due || addDaysISO($('#loanStart').value, LOAN_DAYS);
+    $('#loanProgress').value = clampPct(l.progress);
+    $('#loanMemo').value = l.memo || '';
+    $('#loanSave').textContent = '수정 저장';
+    $('#loanCancel').hidden = false;
+    $('#loanForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { $('#loanTitle').focus({ preventScroll: true }); }, 260);
+  }
+
+  function resetLoanForm() {
+    loanEditing = null;
+    $('#loanId').value = '';
+    $('#loanForm').reset();
+    $('#loanStart').value = todayISO();
+    $('#loanDue').value = addDaysISO($('#loanStart').value, LOAN_DAYS);
+    $('#loanProgress').value = '0';
+    $('#loanSave').textContent = '대출함에 저장';
+    $('#loanCancel').hidden = true;
+  }
+
+  $('#loanCancel').addEventListener('click', function () { resetLoanForm(); });
+
+  $('#loanStart').addEventListener('change', function () {
+    var start = this.value || todayISO();
+    if (!$('#loanDue').value) $('#loanDue').value = addDaysISO(start, LOAN_DAYS);
+  });
+
+  $('#loanForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = $('#loanTitle').value.trim();
+    if (!title) {
+      toast('책 제목을 먼저 입력해 주세요.');
+      $('#loanTitle').focus();
+      return;
+    }
+    var start = $('#loanStart').value || todayISO();
+    var due = $('#loanDue').value || addDaysISO(start, LOAN_DAYS);
+    var rec = {
+      title: title,
+      lib: $('#loanLib').value.trim() || '직접 입력',
+      start: start,
+      due: due,
+      progress: clampPct($('#loanProgress').value),
+      memo: $('#loanMemo').value.trim()
+    };
+    if (loanEditing) {
+      var idx = -1;
+      for (var i = 0; i < loans.length; i++) if (loans[i].id === loanEditing) idx = i;
+      if (idx > -1) {
+        rec.id = loans[idx].id;
+        rec.returned = !!loans[idx].returned;
+        rec.returnedAt = loans[idx].returnedAt;
+        rec.createdAt = loans[idx].createdAt;
+        loans[idx] = rec;
+      }
+      toast('대출 기록을 수정했습니다.');
+    } else {
+      rec.id = 'l' + Date.now() + Math.random().toString(36).slice(2, 6);
+      rec.returned = false;
+      rec.createdAt = Date.now();
+      loans.push(rec);
+      toast('“' + title + '”을(를) 대출함에 담았습니다.');
+    }
+    write(STORE.loans, loans);
+    resetLoanForm();
+    renderLoans();
+  });
+
+  function updateLoanTabCount() {
+    var el = $('#loanTabCount');
+    if (!el) return;
+    var n = activeLoans().length;
+    el.textContent = String(n);
+    el.hidden = n === 0;
+  }
+
+  function openLoansFor(title) {
+    shelfSection.hidden = false;
+    $('#shelfToggle').setAttribute('aria-expanded', 'true');
+    state.shelfTab = 'loans';
+    write(STORE.shelfTab, 'loans');
+    $$('.tab').forEach(function (t) {
+      var on = t.dataset.shelf === 'loans';
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    resetLoanForm();
+    if (title) $('#loanTitle').value = title;
+    renderShelf();
+    setTimeout(function () {
+      shelfSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#loanTitle').focus({ preventScroll: true });
+    }, 80);
+  }
+
   /* ---------------------------------------------------------- 키보드 */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
@@ -813,9 +1250,11 @@
 
   /* ---------------------------------------------------------- 초기화 */
   var fullCount = DATA.filter(function (b) { return b.kind === 'full'; }).length;
-  var sumCount = DATA.filter(function (b) { return b.kind === 'summary'; }).length;
+  var sumCount = DATA.filter(function (b) { return b.kind === 'summary' && !b.best; }).length;
+  var bestCount = DATA.filter(function (b) { return !!b.best; }).length;
   $('#statFull').textContent = fullCount;
   $('#statSummary').textContent = sumCount;
+  if ($('#statBest')) $('#statBest').textContent = bestCount;
 
   // 저장된 서재 탭 반영
   $$('.tab').forEach(function (t) {
@@ -824,6 +1263,8 @@
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 
+  resetLoanForm();
+  updateLoanTabCount();
   renderPicks();
   render();
 })();
