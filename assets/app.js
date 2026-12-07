@@ -1050,13 +1050,98 @@
     return Math.max(0, Math.min(100, n));
   }
 
+  /* 독서 타이머 · 14일 챌린지 */
+  var timer = { id: null, handle: null };
+
+  function loanById(id) {
+    for (var i = 0; i < loans.length; i++) if (loans[i].id === id) return loans[i];
+    return null;
+  }
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    if (h) return h + '시간 ' + m + '분';
+    if (m) return m + '분 ' + pad2(ss) + '초';
+    return ss + '초';
+  }
+  function ensureToday(l) {
+    var t = todayISO();
+    if (l.todayDate !== t) { l.todayDate = t; l.todaySec = 0; }
+    if (typeof l.readSec !== 'number') l.readSec = 0;
+    if (typeof l.todaySec !== 'number') l.todaySec = 0;
+  }
+  function challengeInfo(l) {
+    var start = parseISO(l.start);
+    var now = new Date();
+    var base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var day = start ? Math.floor((base - start) / 86400000) + 1 : 1;
+    if (day < 1) day = 1;
+    var pct = clampPct(l.progress);
+    var elapsedPct = Math.max(0, Math.min(100, (day / 14) * 100));
+    var note;
+    if (l.finished) note = '완독 기록이 저장되었습니다. 인증 카드로 남겨 보세요.';
+    else if (day > 14 && pct < 100) note = '14일이 지났습니다. 반납일을 확인하고 완독 기록을 남겨 보세요.';
+    else if (pct >= 100) note = '100% 읽었습니다. ‘완독’을 눌러 인증 카드를 만들어 보세요.';
+    else note = '완독까지 ' + Math.max(0, 15 - day) + '일 남았습니다.';
+    return { day: day, pct: pct, elapsedPct: elapsedPct, note: note };
+  }
+
+  function updateTimerUI(id) {
+    var card = document.querySelector('.loan-item[data-loan="' + id + '"]');
+    var l = loanById(id);
+    if (!card || !l) return;
+    var clock = card.querySelector('.timer-clock');
+    if (clock) clock.textContent = '오늘 ' + fmtDur(l.todaySec) + ' · 누적 ' + fmtDur(l.readSec);
+    var btn = card.querySelector('[data-act="timer"]');
+    if (btn) {
+      var on = timer.id === id;
+      btn.textContent = on ? '일시정지' : '독서 시작';
+      btn.classList.toggle('is-running', on);
+    }
+  }
+  function startTimer(id) {
+    pauseTimer();
+    var l = loanById(id);
+    if (!l) return;
+    ensureToday(l);
+    timer.id = id;
+    timer.handle = setInterval(function () {
+      var x = loanById(id);
+      if (!x) { pauseTimer(); return; }
+      ensureToday(x);
+      x.todaySec += 1;
+      x.readSec += 1;
+      if (x.todaySec % 5 === 0) write(STORE.loans, loans);
+      updateTimerUI(id);
+    }, 1000);
+    write(STORE.loans, loans);
+    updateTimerUI(id);
+  }
+  function pauseTimer() {
+    if (timer.handle) { clearInterval(timer.handle); timer.handle = null; }
+    var id = timer.id;
+    if (id) {
+      var l = loanById(id);
+      if (l) ensureToday(l);
+      write(STORE.loans, loans);
+      timer.id = null;
+      updateTimerUI(id);
+    }
+  }
+  window.addEventListener('beforeunload', function () {
+    if (timer.handle) { clearInterval(timer.handle); timer.handle = null; timer.id = null; write(STORE.loans, loans); }
+  });
+
   function loanCardHTML(l) {
     var dd = l.returned ? { label: '반납 완료', cls: 'done' } : ddayInfo(l.due);
     var pct = clampPct(l.progress);
-    return '<article class="loan-item' + (l.returned ? ' is-done' : '') + '" data-loan="' + esc(l.id) + '">' +
+    var ch = challengeInfo(l);
+    var running = timer.id === l.id;
+    return '<article class="loan-item' + (l.returned ? ' is-done' : '') + (l.finished ? ' is-finished' : '') + '" data-loan="' + esc(l.id) + '">' +
       '<div class="loan-item-main">' +
         '<div class="loan-item-head">' +
           '<strong>' + esc(l.title) + '</strong>' +
+          (l.finished ? '<span class="finish-flag">완독</span>' : '') +
           '<span class="dday ' + dd.cls + '">' + dd.label + '</span>' +
         '</div>' +
         '<p class="loan-item-meta">' + esc(l.lib || '도서관 미입력') + '</p>' +
@@ -1064,12 +1149,31 @@
           (l.returned ? ' · 반납 완료 ' + fmtDate(l.returnedAt) : '') + '</p>' +
         (l.memo ? '<p class="loan-memo">' + esc(l.memo) + '</p>' : '') +
         '<div class="loan-progress" aria-label="읽은 진행률 ' + pct + '%"><span style="width:' + pct + '%"></span><em>' + pct + '%</em></div>' +
+
+        '<div class="challenge">' +
+          '<div class="challenge-head"><span>14일 완독 챌린지</span><em>' +
+            (l.finished ? '완독 · ' + ch.day + '일차' : ch.day + '일차 · ' + pct + '% 읽음') + '</em></div>' +
+          '<div class="challenge-bar" aria-hidden="true">' +
+            '<span class="challenge-fill" style="width:' + pct + '%"></span>' +
+            '<i class="challenge-mark" style="left:' + ch.elapsedPct.toFixed(1) + '%" title="14일 중 ' + ch.day + '일째"></i>' +
+          '</div>' +
+          '<p class="challenge-note">' + ch.note + '</p>' +
+        '</div>' +
+
+        '<div class="loan-timer">' +
+          '<button type="button" class="timer-btn' + (running ? ' is-running' : '') + '" data-act="timer">' +
+            (running ? '일시정지' : '독서 시작') + '</button>' +
+          '<span class="timer-clock">오늘 ' + fmtDur(l.todaySec) + ' · 누적 ' + fmtDur(l.readSec) + '</span>' +
+        '</div>' +
       '</div>' +
       '<div class="loan-item-actions">' +
+        (l.returned ? '' : '<button type="button" class="loan-act" data-act="edit">수정</button>') +
+        (l.finished ? '' : '<button type="button" class="loan-act" data-act="finish">완독</button>') +
+        '<button type="button" class="loan-act" data-act="cert">인증 카드 저장</button>' +
+        '<button type="button" class="loan-act" data-act="certshare">인증 카드 공유</button>' +
         (l.returned
           ? '<button type="button" class="loan-act" data-act="undo">반납 취소</button>'
-          : '<button type="button" class="loan-act" data-act="edit">수정</button>' +
-            '<button type="button" class="loan-act primary" data-act="return">반납 완료</button>') +
+          : '<button type="button" class="loan-act primary" data-act="return">반납 완료</button>') +
         '<button type="button" class="loan-act danger" data-act="delete">삭제</button>' +
       '</div>' +
     '</article>';
@@ -1088,6 +1192,7 @@
       ? '대출 중 ' + act.length + '권 · 가장 급한 반납 ' + soon
       : '대출 중인 책이 없습니다.';
     bindLoanActions();
+    renderRecommendations();
     updateLoanTabCount();
   }
 
@@ -1101,6 +1206,21 @@
         if (!l) return;
         var act = btn.dataset.act;
         if (act === 'edit') editLoan(l);
+        else if (act === 'timer') {
+          if (timer.id === l.id) pauseTimer();
+          else startTimer(l.id);
+        }
+        else if (act === 'finish') {
+          if (timer.id === l.id) pauseTimer();
+          l.finished = true;
+          l.finishedAt = todayISO();
+          l.progress = 100;
+          write(STORE.loans, loans);
+          renderLoans();
+          toast('“' + l.title + '” 완독! 인증 카드를 만들어 보세요.');
+        }
+        else if (act === 'cert') saveCertificate(l);
+        else if (act === 'certshare') shareCertificate(l);
         else if (act === 'return') {
           l.returned = true;
           l.returnedAt = todayISO();
@@ -1174,7 +1294,11 @@
       start: start,
       due: due,
       progress: clampPct($('#loanProgress').value),
-      memo: $('#loanMemo').value.trim()
+      memo: $('#loanMemo').value.trim(),
+      readSec: 0,
+      todaySec: 0,
+      todayDate: todayISO(),
+      finished: false
     };
     if (loanEditing) {
       var idx = -1;
@@ -1184,6 +1308,11 @@
         rec.returned = !!loans[idx].returned;
         rec.returnedAt = loans[idx].returnedAt;
         rec.createdAt = loans[idx].createdAt;
+        rec.readSec = loans[idx].readSec || 0;
+        rec.todaySec = loans[idx].todaySec || 0;
+        rec.todayDate = loans[idx].todayDate || todayISO();
+        rec.finished = !!loans[idx].finished;
+        rec.finishedAt = loans[idx].finishedAt;
         loans[idx] = rec;
       }
       toast('대출 기록을 수정했습니다.');
@@ -1198,6 +1327,245 @@
     resetLoanForm();
     renderLoans();
   });
+
+  /* ---------------------------------------------------------- 빌린 책 기반 추천 */
+  function findAnchorBook(title) {
+    var t = normalize(title);
+    if (!t) return null;
+    for (var i = 0; i < DATA.length; i++) if (normalize(DATA[i].title) === t) return DATA[i];
+    for (var j = 0; j < DATA.length; j++) {
+      var bt = normalize(DATA[j].title);
+      if (bt.length > 1 && (bt.indexOf(t) > -1 || t.indexOf(bt) > -1)) return DATA[j];
+    }
+    return null;
+  }
+
+  function similarTo(anchor, loanTitle) {
+    var chosen = [], seen = {};
+    function push(b, reason) {
+      if (!b || seen[b.id]) return;
+      if (anchor && b.id === anchor.id) return;
+      seen[b.id] = 1;
+      chosen.push({ b: b, reason: reason });
+    }
+    if (anchor) {
+      var scored = DATA.filter(function (b) { return b.id !== anchor.id; }).map(function (b) {
+        var shared = (b.tags || []).filter(function (t) { return (anchor.tags || []).indexOf(t) > -1; });
+        var score = 0;
+        if (b.cat === anchor.cat) score += 3;
+        if (anchor.best && b.best && b.best.field === anchor.best.field) score += 2;
+        score += shared.length * 2;
+        if (anchor.kind === b.kind) score += 1;
+        if (anchor.cat === b.cat && (b.genre || '') === (anchor.genre || '')) score += 1;
+        return { b: b, score: score, shared: shared };
+      }).filter(function (x) { return x.score > 0; }).sort(function (a, b) { return b.score - a.score; });
+      scored.slice(0, 4).forEach(function (x) {
+        var reason;
+        if (x.shared.length) reason = '같은 키워드 · ' + x.shared.slice(0, 2).join(', ');
+        else if (x.b.cat === anchor.cat) reason = '같은 분야 · ' + (x.b.genre || '문학') + ((x.b.tags && x.b.tags[0]) ? ' · ' + x.b.tags[0] : '');
+        else reason = '비슷한 분위기의 책';
+        push(x.b, reason);
+      });
+    } else {
+      var q = normalize(loanTitle);
+      DATA.forEach(function (b) {
+        if (q && searchText(b).indexOf(q) > -1) push(b, '제목·키워드가 비슷한 책');
+      });
+    }
+    if (chosen.length < 3) {
+      BEST.forEach(function (b) { push(b, '지금 가장 많이 읽히는 책'); });
+      DATA.forEach(function (b) { push(b, '함께 읽으면 좋은 책'); });
+    }
+    return chosen.slice(0, 4);
+  }
+
+  function recCardHTML(p) {
+    var b = p.b;
+    var c = coverFor(DATA.indexOf(b));
+    return '<article class="rec-card">' +
+      '<button type="button" class="rec-cover" data-rec-open="' + b.id + '" style="--c1:' + c[0] + ';--c2:' + c[1] + '" aria-label="' + b.title + ' 상세 보기">' +
+        '<span class="rec-genre">' + (b.genre || '') + '</span>' +
+        '<span class="rec-title">' + b.title + '</span>' +
+        '<span class="rec-author">' + b.author + '</span>' +
+      '</button>' +
+      '<div class="rec-body">' +
+        '<h5>' + b.title + '</h5>' +
+        '<p class="rec-meta">' + b.author + '</p>' +
+        '<p class="rec-reason">' + p.reason + '</p>' +
+        '<div class="rec-actions">' +
+          '<button type="button" class="rec-btn" data-rec-open="' + b.id + '">상세 보기</button>' +
+          '<a class="rec-btn ghost" href="https://ebook.kyobobook.co.kr/dig/pnd/welcome" target="_blank" rel="noopener">교보 전자도서관</a>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderRecommendations() {
+    var box = $('#loanRecs');
+    if (!box) return;
+    if (!loans.length) { box.hidden = true; return; }
+    var latest = loans.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })[0];
+    var anchor = findAnchorBook(latest.title);
+    var picks = similarTo(anchor, latest.title);
+    if (picks.length < 3) { box.hidden = true; return; }
+    $('#recsLead').textContent = '《' + latest.title + '》와 비슷한 느낌의 책 ' + picks.length + '권을 골랐습니다.';
+    $('#recsGrid').innerHTML = picks.map(recCardHTML).join('');
+    box.hidden = false;
+  }
+
+  $('#recsGrid').addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-rec-open]');
+    if (!el) return;
+    var b = bookById(el.dataset.recOpen);
+    if (!b) return;
+    if (b.kind === 'full') openReader(b); else openSheet(b, false);
+  });
+
+  /* ---------------------------------------------------------- 완독 인증 카드 */
+  function certFileName(l) {
+    return '열린서재_완독인증_' + String(l.title || '책').replace(/[\\/:*?"<>|]/g, '').slice(0, 30) + '.png';
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+    var chars = String(text || '').split('');
+    var lines = [], line = '';
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = chars[i];
+        if (lines.length === maxLines) break;
+      } else line = test;
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    if (lines.length === maxLines && chars.join('').length > lines.join('').length) {
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+    }
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+
+  function makeCertCanvas(l) {
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var serif = '"Noto Serif KR","Nanum Myeongjo",Batang,serif';
+    var sans = '"Noto Sans KR","Apple SD Gothic Neo",sans-serif';
+
+    ctx.fillStyle = '#f7f2e7'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(240,227,201,.55)';
+    ctx.beginPath(); ctx.arc(W - 120, 120, 260, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = '#173e33'; ctx.lineWidth = 6; ctx.strokeRect(46, 46, W - 92, H - 92);
+    ctx.strokeStyle = '#cdbfa5'; ctx.lineWidth = 2; ctx.strokeRect(66, 66, W - 132, H - 132);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#173e33'; ctx.font = '600 22px ' + sans;
+    ctx.fillText('열린서재 · OPEN SHELF LIBRARY', W / 2, 148);
+    ctx.fillStyle = '#a97f3f'; ctx.font = '700 30px ' + serif;
+    ctx.fillText(l.finished ? '완독 인증서' : '독서 기록 카드', W / 2, 232);
+
+    var anchor = findAnchorBook(l.title);
+    var author = anchor ? anchor.author : '';
+    var size = l.title.length > 18 ? 52 : l.title.length > 12 ? 62 : 74;
+    ctx.fillStyle = '#173e33'; ctx.font = '700 ' + size + 'px ' + serif;
+    var tl = wrapCanvasText(ctx, l.title, W - 300, 2);
+    var ty = 352;
+    tl.forEach(function (line, i) { ctx.fillText(line, W / 2, ty + i * (size + 16)); });
+    var blockBottom = ty + (tl.length - 1) * (size + 16);
+    if (author) {
+      ctx.fillStyle = '#78746a'; ctx.font = '400 27px ' + sans;
+      ctx.fillText(author, W / 2, blockBottom + 52);
+      blockBottom += 52;
+    }
+
+    var dividerY = Math.max(556, blockBottom + 48);
+    ctx.strokeStyle = '#cdbfa5'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(220, dividerY); ctx.lineTo(W - 220, dividerY); ctx.stroke();
+    var oy = dividerY + 46;
+    ctx.strokeStyle = '#a97f3f'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 62, oy); ctx.lineTo(W / 2 - 24, oy);
+    ctx.moveTo(W / 2 + 24, oy); ctx.lineTo(W / 2 + 62, oy); ctx.stroke();
+    ctx.fillStyle = '#a97f3f';
+    ctx.save(); ctx.translate(W / 2, oy); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+
+    var statsY = dividerY + 112;
+    var stats = [
+      ['완독일', fmtDate(l.finishedAt || todayISO())],
+      ['총 독서 시간', (l.readSec ? fmtDur(l.readSec) : '기록 전')],
+      ['읽은 진행률', clampPct(l.progress) + '%']
+    ];
+    stats.forEach(function (s, i) {
+      var x = 270 + i * 270;
+      ctx.fillStyle = '#948b7b'; ctx.font = '600 20px ' + sans; ctx.fillText(s[0], x, statsY);
+      ctx.fillStyle = '#173e33'; ctx.font = '700 30px ' + serif; ctx.fillText(s[1], x, statsY + 44);
+    });
+
+    var boxY = dividerY + 208, boxH = 268;
+    ctx.fillStyle = '#fffdf8'; ctx.strokeStyle = '#e2d3b4'; ctx.lineWidth = 2;
+    roundRect(ctx, 110, boxY, W - 220, boxH, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#a97f3f'; ctx.font = '700 21px ' + sans;
+    ctx.fillText('한줄평', W / 2, boxY + 52);
+    var memo = (l.memo || '').trim() || (l.finished ? '끝까지 읽었습니다.' : '읽는 중입니다.');
+    ctx.fillStyle = '#3e4b44'; ctx.font = '400 31px ' + serif;
+    var ml = wrapCanvasText(ctx, '“' + memo + '”', W - 320, 3);
+    ml.forEach(function (line, i) { ctx.fillText(line, W / 2, boxY + 118 + i * 48); });
+
+    ctx.fillStyle = '#173e33'; ctx.font = '600 25px ' + serif;
+    ctx.fillText('읽을 권리를, 모두에게.', W / 2, 1216);
+    ctx.fillStyle = '#948b7b'; ctx.font = '400 18px ' + sans;
+    ctx.fillText('열린서재에서 무료로 읽었습니다 · 개인정보를 담지 않습니다', W / 2, 1262);
+    return cv;
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function withCertBlob(l, cb) {
+    var cv = makeCertCanvas(l);
+    if (cv.toBlob) cv.toBlob(cb, 'image/png');
+    else {
+      var data = cv.toDataURL('image/png').split(',')[1];
+      var bin = atob(data), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      cb(new Blob([arr], { type: 'image/png' }));
+    }
+  }
+
+  function saveCertificate(l) {
+    withCertBlob(l, function (blob) {
+      downloadBlob(blob, certFileName(l));
+      toast('완독 인증 카드를 PNG로 저장했습니다.');
+    });
+  }
+
+  function shareCertificate(l) {
+    withCertBlob(l, function (blob) {
+      var file = null;
+      try { file = new File([blob], certFileName(l), { type: 'image/png' }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: '《' + l.title + '》 완독 인증', text: '열린서재에서 완독했어요.' })
+          .catch(function () { downloadBlob(blob, certFileName(l)); });
+      } else {
+        downloadBlob(blob, certFileName(l));
+        toast('공유를 지원하지 않아 이미지로 저장했습니다.');
+      }
+    });
+  }
 
   function updateLoanTabCount() {
     var el = $('#loanTabCount');
