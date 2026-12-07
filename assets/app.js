@@ -609,6 +609,105 @@
     openFinder(state.q || '');
   });
 
+  /* ---------------------------------------------------------- 전국 전자도서관 */
+  var LIBDATA = window.DIGITAL_LIBRARIES || { items: [], groups: [] };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var libActive = 'all';
+
+  function libCard(item) {
+    var steps = (item.method || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+    return '<article class="lib-card">' +
+      '<div class="lib-card-head">' +
+        '<span class="lib-region">' + esc(item.region) + '</span>' +
+        '<h4>' + esc(item.name) + '</h4>' +
+      '</div>' +
+      '<p class="lib-desc">' + esc(item.desc) + '</p>' +
+      '<div class="lib-facts">' +
+        '<div class="lib-fact"><span class="lib-fact-label">가입 조건</span><p>' + esc(item.eligibility) + '</p></div>' +
+        '<div class="lib-fact"><span class="lib-fact-label">이용 방법</span><ol class="lib-steps">' + steps + '</ol></div>' +
+      '</div>' +
+      (item.status ? '<p class="lib-status"><strong>잠시 확인</strong>' + esc(item.status) + '</p>' : '') +
+      (item.note ? '<p class="lib-note">' + esc(item.note) + '</p>' : '') +
+      '<div class="lib-card-foot">' +
+        (item.loan ? '<span class="lib-loan">' + esc(item.loan) + '</span>' : '<span></span>') +
+        '<a class="lib-site" href="' + esc(item.url) + '" target="_blank" rel="noopener" aria-label="' + esc(item.name) + ' 공식 사이트 열기">' +
+          '공식 사이트' +
+          '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderLibraries(groupKey) {
+    libActive = groupKey || 'all';
+    var items = LIBDATA.items || [];
+    var groups = (LIBDATA.groups || []).filter(function (g) { return g.key !== 'all'; });
+    var box = $('#libGroups');
+    var countEl = $('#libCount');
+    if (!box) return;
+
+    var shown = items.filter(function (it) {
+      return libActive === 'all' || it.group === libActive;
+    });
+
+    var html = '';
+    groups.forEach(function (g) {
+      if (libActive !== 'all' && g.key !== libActive) return;
+      var inGroup = shown.filter(function (it) { return it.group === g.key; });
+      if (!inGroup.length) return;
+      html += '<section class="lib-group" aria-labelledby="libg-' + g.key + '">' +
+        '<div class="lib-group-head"><h3 id="libg-' + g.key + '">' + esc(g.label) + '</h3>' +
+        '<span>' + inGroup.length + '곳</span></div>' +
+        '<div class="lib-grid">' + inGroup.map(libCard).join('') + '</div>' +
+      '</section>';
+    });
+    box.innerHTML = html || '<p class="libs-empty">해당 권역의 도서관이 없습니다.</p>';
+    if (countEl) countEl.textContent = shown.length + '곳';
+  }
+
+  function renderLibChips() {
+    var wrapEl = $('#libChips');
+    if (!wrapEl) return;
+    var items = LIBDATA.items || [];
+    var groups = LIBDATA.groups || [];
+    wrapEl.innerHTML = groups.map(function (g) {
+      var n = g.key === 'all' ? items.length : items.filter(function (it) { return it.group === g.key; }).length;
+      return '<button type="button" class="lib-chip' + (g.key === libActive ? ' is-active' : '') + '" data-group="' + g.key + '" aria-pressed="' + (g.key === libActive ? 'true' : 'false') + '">' +
+        esc(g.label) + '<span>' + n + '</span></button>';
+    }).join('');
+    $$('.lib-chip', wrapEl).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $$('.lib-chip', wrapEl).forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        renderLibraries(btn.dataset.group);
+      });
+    });
+  }
+
+  function openLibraries() {
+    var sec = $('#libraries');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('#sheetLibs').addEventListener('click', function () {
+    closeSheet();
+    setTimeout(openLibraries, 60);
+  });
+
+  var libTotalEl = $('#libTotal');
+  if (libTotalEl) libTotalEl.textContent = String((LIBDATA.items || []).length);
+  renderLibChips();
+  renderLibraries('all');
+
   // 추천 서가 (한 번만 렌더)
   function renderPicks() {
     var grid = $('#picksGrid');

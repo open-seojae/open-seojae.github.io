@@ -756,3 +756,134 @@ ul,ol{margin:0;padding:0;list-style:none}
 @media (max-width:760px){
   .card-blurb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.6px;color:var(--ink-soft)}
 }
+
+/* ==========================================================================
+   2026-12-07 추가: 전국 공공 전자도서관 디렉터리
+   ========================================================================== */
+.libs{
+  background:linear-gradient(180deg,var(--paper) 0%,#f3ecdd 62%,#f1e9d8 100%);
+  border-bottom:1px solid var(--line);
+  padding-top:52px;
+}
+.libs-head .section-note b{color:var(--green);font-weight:600}
+
+.libs-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 32px}
+.libs-steps li{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:17px 18px 15px;box-shadow:var(--shadow-sm);
+}
+.libs-step-num{
+  display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;
+  background:var(--green);color:#f2e8d4;font-size:11px;font-weight:700;letter-spacing:.03em;
+}
+.libs-steps strong{display:block;margin:10px 0 5px;font-family:var(--serif);font-size:15.5px;color:var(--green)}
+.libs-steps p{font-size:12.3px;line-height:1.65;color:var(--muted)}
+
+.libs-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.libs-chips{display:flex;gap:7px;flex-wrap:wrap}
+.lib-chip{
+  display:inline-flex;align-items:center;gap:6px;flex:none;
+  padding:7px 12px;border:1px solid var(--line-strong);border-radius:999px;
+  background:rgba(255,253,248,.72);font-size:12.5px;color:var(--ink-soft);
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.lib-chip span{font-size:10.5px;color:var(--muted)}
+.lib-chip:hover{border-color:var(--green-mid);color:var(--green)}
+.lib-chip.is-active{background:var(--green);border-color:var(--green);color:#f7f2e7;font-weight:600}
+.lib-chip.is-active span{color:rgba(247,242,231,.62)}
+.libs-count{font-size:11.8px;color:var(--muted);white-space:nowrap}
+
+.lib-group + .lib-group{margin-top:30px}
+.lib-group-head{display:flex;align-items:baseline;gap:9px;padding-bottom:8px;margin-bottom:14px;border-bottom:1px solid var(--line-strong)}
+.lib-group-head h3{font-size:16.5px;color:var(--green)}
+.lib-group-head span{font-size:11.5px;color:var(--muted)}
+.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+
+.lib-card{
+  display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:17px 17px 15px;box-shadow:var(--shadow-sm);
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.lib-card:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.lib-card-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.lib-region{
+  padding:2px 8px;border-radius:999px;background:var(--green-soft);
+  color:var(--green-mid);font-size:10.5px;font-weight:700;letter-spacing:.02em;
+}
+.lib-card h4{font-family:var(--serif);font-size:15.5px;line-height:1.42;color:var(--green);letter-spacing:-.012em}
+.lib-desc{margin-top:7px;font-size:12.2px;line-height:1.6;color:var(--ink-soft)}
+.lib-facts{margin-top:12px;display:grid;gap:10px}
+.lib-fact-label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--gold);margin-bottom:2px}
+.lib-fact p{font-size:12.1px;line-height:1.55;color:var(--ink-soft)}
+.lib-steps{display:grid;gap:3px;counter-reset:libstep}
+.lib-steps li{
+  position:relative;padding-left:15px;counter-increment:libstep;
+  font-size:11.7px;line-height:1.52;color:var(--ink-soft);
+}
+.lib-steps li::before{
+  content:counter(libstep);position:absolute;left:0;top:0;
+  font-size:9.5px;font-weight:700;color:var(--green-mid);
+}
+.lib-status{
+  margin-top:11px;padding:8px 10px;border-radius:9px;
+  background:#fbf0dc;border:1px solid #ecd9b6;
+  font-size:11.1px;line-height:1.55;color:#7a5a22;
+}
+.lib-status strong{display:block;font-size:10.2px;letter-spacing:.04em;color:#8a5a10;margin-bottom:2px}
+.lib-note{margin-top:10px;font-size:11.1px;line-height:1.6;color:var(--muted)}
+.lib-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
+.lib-loan{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 9px;border-radius:999px;background:var(--green-soft);
+  font-size:11px;line-height:1.3;color:var(--green-mid);
+}
+.lib-site{
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:12px;font-weight:600;color:var(--green);
+  border-bottom:1px solid rgba(23,62,51,.28);padding-bottom:1px;
+}
+.lib-site:hover{color:var(--green-mid);border-color:var(--green-mid)}
+.libs-foot{margin-top:26px;max-width:64em;font-size:11.3px;line-height:1.7;color:var(--muted)}
+.libs-empty{font-size:13px;color:var(--muted);padding:18px 0}
+
+.finder-jump{
+  display:inline-flex;align-items:center;gap:7px;margin-top:18px;
+  font-size:12.8px;font-weight:600;color:#e9dcc4;
+  border-bottom:1px solid rgba(233,220,196,.4);padding-bottom:2px;
+}
+.finder-jump:hover{color:#fbf7ee;border-color:#fbf7ee}
+.finder-note a{color:#e9dcc4;border-bottom:1px solid rgba(233,220,196,.35)}
+.more-libs-row{display:flex;gap:18px;flex-wrap:wrap}
+
+#libraries{scroll-margin-top:86px}
+
+@media (max-width:1020px){
+  .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  #libraries{scroll-margin-top:74px}
+  .libs{padding-top:42px}
+  .libs-steps{grid-template-columns:1fr;gap:9px;margin-bottom:26px}
+  .libs-steps li{padding:13px 15px}
+  .libs-steps strong{margin:7px 0 3px;font-size:14.5px}
+  .libs-toolbar{gap:10px}
+  .libs-chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:2px 2px 4px;scrollbar-width:none}
+  .libs-chips::-webkit-scrollbar{display:none}
+  .libs-count{white-space:normal}
+  .lib-group-head h3{font-size:15.5px}
+  .lib-grid{gap:11px}
+}
+@media (max-width:620px){
+  .lib-grid{grid-template-columns:1fr}
+  .lib-card{padding:16px 16px 14px}
+}
+
+/* 디렉터리 모바일 다듬기 */
+@media (max-width:760px){
+  .libs-steps li{display:grid;grid-template-columns:30px 1fr;column-gap:11px;align-items:start;padding:13px 15px}
+  .libs-step-num{grid-row:1 / span 2;margin-top:1px}
+  .libs-steps strong{margin:0 0 3px;font-size:14.5px}
+  .libs-steps p{font-size:12px;line-height:1.55}
+  .libs-chips{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:34px}
+}
