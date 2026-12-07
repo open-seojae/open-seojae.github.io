@@ -1222,6 +1222,7 @@
         else if (act === 'cert') saveCertificate(l);
         else if (act === 'certshare') shareCertificate(l);
         else if (act === 'return') {
+          if (timer.id === l.id) pauseTimer();
           l.returned = true;
           l.returnedAt = todayISO();
           write(STORE.loans, loans);
@@ -1235,6 +1236,7 @@
           toast('반납 기록을 되돌렸습니다.');
         } else if (act === 'delete') {
           if (!window.confirm('“' + l.title + '” 대출 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+          if (timer.id === id) pauseTimer();
           loans = loans.filter(function (x) { return x.id !== id; });
           write(STORE.loans, loans);
           if (loanEditing === id) resetLoanForm();
