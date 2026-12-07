@@ -537,31 +537,25 @@
   var LIBS = [
     {
       key: 'NL', name: '국립중앙도서관', mark: 'N',
-      desc: '전국 도서관 소장자료·전자자료 통합검색',
-      note: '검색 결과에서 소장 도서관과 전자자료를 확인하세요.',
+      desc: '전국 도서관 자료·온라인 원문 통합검색',
+      note: '검색에서 ‘온라인자료’와 ‘관외이용’을 고르면 바로 열람합니다.',
       url: function (t) { return 'https://www.nl.go.kr/NL/contents/search.do?kwd=' + encodeURIComponent(t); }
     },
     {
-      key: 'IEUM', name: '책이음', mark: 'ㅊ',
-      desc: '전국 3,000여 공공도서관 통합회원 · 한 장으로 무료 대출',
-      note: '가까운 참여도서관에서 회원증을 만들면 전국에서 대출할 수 있습니다.',
-      url: function () { return 'https://books.nl.go.kr/one/main/index.do'; }
-    },
-    {
-      key: 'D4L', name: '도서관 정보나루', mark: 'D',
-      desc: '도서별 대출·이용 데이터와 우리 동네 도서관 찾기',
-      note: '도서명이 입력된 채 열립니다. 검색을 누르면 판본별 대출 기록이 나옵니다.',
-      url: function (t) { return 'https://www.data4library.kr/bookL?title=' + encodeURIComponent(t); }
-    },
-    {
       key: 'KYOBO', name: '교보문고 전자도서관', mark: 'K',
-      desc: '지자체·학교·기업 도서관 전자책 (소속 도서관 선택 후 로그인)',
-      note: '이용 중인 지역 도서관을 목록에서 고르세요.',
+      desc: '지자체·학교·기업 도서관 전자책 (도서관 선택 후 로그인)',
+      note: '경남 구독형은 도서관명 ‘경남통합전자도서관(구독)’을 고르세요.',
       url: function () { return 'https://ebook.kyobobook.co.kr/dig/pnd/welcome'; }
     },
     {
+      key: 'YES24', name: '예스24 전자도서관', mark: 'Y',
+      desc: '예스24 전자도서관을 쓰는 도서관의 전자책 앱',
+      note: '도서관 검색에서 소속 도서관을 고르고 도서관 계정으로 로그인합니다.',
+      url: function () { return 'https://www.yes24.com/notice/eLibrary/eLibrary.aspx'; }
+    },
+    {
       key: 'GN', name: '경남대표도서관', mark: '경',
-      desc: '경남도민 정회원 · 소장자료와 전자책 검색',
+      desc: '경남도민 온라인 인증 · 소장자료와 전자책 검색',
       note: '책 제목이 입력된 검색 결과가 열립니다. 전자책은 자료유형 E-BOOK으로 표시됩니다.',
       url: function (t) { return 'https://lib.gyeongnam.go.kr/index.lib?menuCd=DOM_000000201001014000&search_select=search_title&search_text=' + encodeURIComponent(t); }
     },
@@ -572,7 +566,7 @@
       url: function () { return 'https://ebook.seoul.go.kr/'; }
     },
     {
-      key: 'GG', name: '경기도사이버도서관', mark: 'G',
+      key: 'GG', name: '경기도서관 전자책서비스', mark: 'G',
       desc: '경기도민 무료 전자책·구독형 대출',
       note: '경기도민 인증 후 대출할 수 있습니다.',
       url: function () { return 'https://www.library.kr/'; }
@@ -792,23 +786,25 @@
   var libActive = 'all';
 
   function libCard(item) {
-    var steps = (item.method || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+    var accessLabel = { online: '온라인 가입', visit: '방문 인증 필요', app: '앱 로그인' }[item.access] || '온라인 가입';
+    var accessClass = item.access || 'online';
     return '<article class="lib-card">' +
       '<div class="lib-card-head">' +
         '<span class="lib-region">' + esc(item.region) + '</span>' +
         '<h4>' + esc(item.name) + '</h4>' +
+        '<span class="lib-access ' + accessClass + '">' + accessLabel + '</span>' +
       '</div>' +
       '<p class="lib-desc">' + esc(item.desc) + '</p>' +
       '<div class="lib-facts">' +
-        '<div class="lib-fact"><span class="lib-fact-label">가입 조건</span><p>' + esc(item.eligibility) + '</p></div>' +
-        '<div class="lib-fact"><span class="lib-fact-label">이용 방법</span><ol class="lib-steps">' + steps + '</ol></div>' +
+        '<div class="lib-fact"><span class="lib-fact-label">가입</span><p>' + esc(item.eligibility) + '</p></div>' +
+        '<div class="lib-fact"><span class="lib-fact-label">전자책 대출</span><p>' + esc(item.loan) + '</p></div>' +
       '</div>' +
       (item.status ? '<p class="lib-status"><strong>잠시 확인</strong>' + esc(item.status) + '</p>' : '') +
       (item.note ? '<p class="lib-note">' + esc(item.note) + '</p>' : '') +
       '<div class="lib-card-foot">' +
-        (item.loan ? '<span class="lib-loan">' + esc(item.loan) + '</span>' : '<span></span>') +
+        '<span></span>' +
         '<a class="lib-site" href="' + esc(item.url) + '" target="_blank" rel="noopener" aria-label="' + esc(item.name) + ' 공식 사이트 열기">' +
-          '공식 사이트' +
+          '바로가기' +
           '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '</a>' +
       '</div>' +

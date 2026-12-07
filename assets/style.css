@@ -800,13 +800,21 @@ ul,ol{margin:0;padding:0;list-style:none}
 .lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 
 .lib-card{
-  display:flex;flex-direction:column;
+  position:relative;display:flex;flex-direction:column;
   background:var(--card);border:1px solid var(--line);border-radius:14px;
   padding:17px 17px 15px;box-shadow:var(--shadow-sm);
   transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
 }
 .lib-card:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow-md)}
 .lib-card-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.lib-access{
+  position:absolute;top:14px;right:14px;padding:3px 8px;border-radius:999px;
+  font-size:9.6px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+}
+.lib-access.online{background:#e7efe6;color:#2c5a44;border:1px solid #c9dcc9}
+.lib-access.visit{background:#fbeccd;color:#8a5a10;border:1px solid #eed4a2}
+.lib-access.app{background:#e9edf5;color:#35507a;border:1px solid #c9d3e6}
+.lib-card h4{padding-right:78px}
 .lib-region{
   padding:2px 8px;border-radius:999px;background:var(--green-soft);
   color:var(--green-mid);font-size:10.5px;font-weight:700;letter-spacing:.02em;
