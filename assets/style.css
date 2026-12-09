@@ -384,6 +384,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .footer-legal p{font-size:11.8px;line-height:1.85;margin-bottom:9px;color:rgba(243,236,221,.62)}
 .footer-legal b{color:#e9dcc4}
 .footer-legal .copyright{margin-top:16px;color:rgba(243,236,221,.4);font-size:11px;letter-spacing:.03em}
+.footer-legal .made-by{margin-top:6px;color:rgba(233,220,196,.55);font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+.footer-legal .made-by b{color:#c8a868;font-weight:700;letter-spacing:.2em}
 
 /* ------------------------------------------------ reader */
 .reader{
@@ -1241,4 +1243,62 @@ ul,ol{margin:0;padding:0;list-style:none}
   .chap-select{max-width:none}
   .reader-bottom .reader-hint{display:none}
   .more-inner{padding:16px 16px}
+}
+
+/* ==========================================================================
+   관리자 전용 방문자 카운터 (?admin=kkaggung) — assets/counter.js
+   ========================================================================== */
+.mstat{
+  position:fixed;right:16px;bottom:16px;z-index:240;width:308px;
+  background:var(--card);border:1px solid var(--line-strong);border-radius:16px;
+  box-shadow:0 26px 60px -26px rgba(23,62,51,.5);font-size:12px;color:var(--ink);
+  overflow:hidden;font-family:var(--sans);line-height:1.5;letter-spacing:-.01em;
+}
+.mstat-head{display:flex;align-items:center;gap:9px;padding:11px 12px;background:var(--green);color:#f6f1e5}
+.mstat-seal{flex:none;line-height:0;color:#0f2a23}
+.mstat-title{display:flex;flex-direction:column;line-height:1.1;flex:1;min-width:0}
+.mstat-title strong{font-family:var(--serif);font-size:13.5px;font-weight:700}
+.mstat-title em{font-style:normal;font-size:8px;letter-spacing:.18em;color:rgba(246,241,229,.5);margin-top:4px}
+.mstat-fold,.mstat-x{
+  width:26px;height:26px;border:0;border-radius:7px;background:rgba(246,241,229,.1);
+  color:#f6f1e5;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;font-family:inherit;
+}
+.mstat-fold:hover,.mstat-x:hover{background:rgba(246,241,229,.22)}
+.mstat-body{padding:12px}
+.mstat.is-fold .mstat-body{display:none}
+.mstat-cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mstat-cell{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+.mstat-cell .k{font-size:10px;color:var(--muted);display:flex;align-items:baseline;gap:4px}
+.mstat-cell .k b{font-weight:600;color:#948b7b;font-size:9.5px}
+.mstat-cell .v{display:flex;align-items:baseline;gap:3px}
+.mstat-cell .v b{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.mstat-cell .v i{font-style:normal;font-size:9.5px;color:#948b7b}
+.mstat-cell.is-today{border-color:var(--line-strong);background:#fbf4e4}
+.mstat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.mstat-note{font-size:9.5px;color:#948b7b}
+.mstat-re{width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.mstat-re:hover{color:var(--ink);border-color:var(--line-strong)}
+.mstat-re.on svg{animation:mstat-spin .8s linear infinite}
+@keyframes mstat-spin{to{transform:rotate(360deg)}}
+.mstat-week-head{display:flex;justify-content:space-between;margin-top:12px;font-size:9px;letter-spacing:.08em;color:#948b7b;text-transform:uppercase}
+.mstat-week{width:100%;border-collapse:collapse;margin-top:5px}
+.mstat-week th,.mstat-week td{padding:4px 0;font-weight:400;font-size:10.5px;text-align:left;border-top:1px solid #efe9dc}
+.mstat-week thead th{font-size:8.5px;letter-spacing:.08em;color:#948b7b;border-top:0;padding-bottom:2px}
+.mstat-week tbody th{color:var(--ink-soft);white-space:nowrap}
+.mstat-week tr.now th{color:var(--ink);font-weight:700}
+.mstat-week td{text-align:right;width:96px}
+.mstat-week td .n{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:10px;color:var(--muted);margin-left:5px}
+.mstat-track{display:inline-block;width:44px;height:4px;border-radius:99px;background:var(--line);overflow:hidden;vertical-align:middle}
+.mstat-track i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.mstat-week tr.nil td .n{color:#b3aca0}
+.mstat-todaytag{font-size:8px;background:var(--gold-soft);color:#6a4c17;border-radius:4px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+.mstat-pick{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.mstat-picklbl{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.mstat-date{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font-size:10.5px;color:var(--ink);padding:0 6px;font-family:inherit}
+.mstat-pickres{font-size:10px;color:var(--muted);white-space:nowrap}
+.mstat-pickres b{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:11px;color:var(--ink);font-weight:600}
+.mstat-pickres i{font-style:normal;font-size:9px;margin-left:1px}
+.mstat-foot{margin-top:8px;font-size:8.5px;color:#948b7b;text-align:right}
+@media (max-width:420px){
+  .mstat{right:10px;bottom:10px;left:10px;width:auto}
 }
