@@ -2433,7 +2433,7 @@
    "icon": "🏆",
    "period": "최근 1개월 판매 순위",
    "sourceUrl": "https://www.aladin.co.kr/shop/common/wbest.aspx?BranchType=1&BestType=MonthlyBest&CID=0",
-   "count": 99,
+   "count": 100,
    "items": [
     {
      "rank": 1,
@@ -3622,12 +3622,24 @@
      "sales": 105690,
      "price": 16200,
      "listPrice": 18000
+    },
+    {
+     "rank": 100,
+     "title": "인간 실격",
+     "author": "다자이 오사무 지음 · 김춘미 옮김",
+     "publisher": "민음사",
+     "pubdate": "2004년 5월",
+     "itemId": "491611",
+     "link": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=491611",
+     "sales": 135284,
+     "price": 8100,
+     "listPrice": 9000
     }
    ]
   }
  ],
- "updatedAt": "2026-12-15T18:32+09:00",
- "updatedAtLabel": "2026-12-15 18:32",
+ "updatedAt": "2026-12-15T18:49+09:00",
+ "updatedAtLabel": "2026-12-15 18:49",
  "asOfDate": "2026-12-15",
  "note": "순위는 알라딘 국내도서 베스트 공개 페이지를 그대로 옮겼습니다. 소개·키워드는 열린서재가 직접 씁니다."
 }
