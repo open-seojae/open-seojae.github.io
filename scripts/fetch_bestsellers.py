@@ -240,23 +240,8 @@ def main():
         print("... dry-run: 저장하지 않았습니다.")
         return 0
 
-    prev_body = ""
-    if os.path.exists(OUT):
-        with open(OUT, encoding="utf-8") as f:
-            prev_body = f.read()
-    # updatedAt만 다른 경우는 커밋하지 않는다(변경 없음으로 처리)
-    def strip_ts(t):
-        try:
-            d = json.loads(t)
-            d.pop("updatedAt", None)
-            d.pop("updatedAtLabel", None)
-            return json.dumps(d, ensure_ascii=False, sort_keys=True)
-        except Exception:  # noqa: BLE001
-            return t
-    if prev_body and strip_ts(prev_body) == strip_ts(body):
-        print("변경 없음 — 파일을 그대로 둡니다.")
-        return 0
-
+    # 매 실행마다 '확인 시각'을 새로 적는다. 순위가 그대로여도 사이트의 기준 시각이
+    # 오늘로 갱신되고, 워크플로가 하루 1커밋으로 상태를 남긴다.
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(body)
