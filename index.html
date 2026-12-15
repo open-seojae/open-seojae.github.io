@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>열린서재 — 저작권이 끝난 문학의 원문과 명작 요약, 공공도서관 대출까지</title>
-<meta name="description" content="퍼블릭 도메인 고전 17편의 전문을 전자책 리더로 읽고, 2026 베스트셀러 30권과 명작 요약 96권의 핵심 요약, 공공 전자도서관 무료 대출 링크를 한곳에서 만나보세요.">
+<meta name="description" content="실시간·이주·이달 베스트셀러 TOP 100을 매일 자동으로 받아 오고, 퍼블릭 도메인 고전 전문과 명작 요약, 전국 공공 전자도서관 무료 대출 링크까지 한곳에서 만나보세요.">
 <meta name="theme-color" content="#173e33">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173e33'/%3E%3Cpath d='M8 9.5c2.6-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.4-1.2-8 0v-14zm16 0c-2.6-1.2-5.4-1.2-8 0v14c2.6-1.2 5.4-1.2 8 0v-14z' fill='%23e9dcc4'/%3E%3C/svg%3E">
@@ -48,7 +48,7 @@
         <h1>책장을 열면,<br><span class="accent">세계가 따라옵니다.</span></h1>
         <p class="lede">셜록 홈즈·괴도 뤼팽·에드거 앨런 포·오 헨리·아쿠타가와까지,<br class="pc-only">
           <b>앱 없이 바로 읽는 몰입 명작 전문 13편</b>을 지금 펼쳐 보세요.<br class="pc-only">
-          베스트셀러 30권은 핵심 포인트로, 원하는 책은 지역 전자도서관에서 무료로 빌릴 수 있습니다.</p>
+          실시간·이주의·이달의 베스트셀러 100위는 <b>매일 새로</b> 받아 오고, 원하는 책은 지역 전자도서관에서 무료로 빌릴 수 있습니다.</p>
 
         <form class="search" id="searchForm" role="search">
           <svg class="search-icon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -58,7 +58,7 @@
 
         <ul class="hero-stats" aria-label="서재 현황">
           <li><strong id="statHot">13</strong><span>편 몰입 명작 전문</span></li>
-          <li><strong id="statBest">30</strong><span>권의 베스트셀러</span></li>
+          <li><strong id="statBest">300</strong><span>권 실시간·주간·월간 순위</span></li>
           <li><strong id="statFull">30</strong><span>편 전체 전문</span></li>
           <li><strong id="statSummary">126</strong><span>권의 명작 요약</span></li>
           <li><strong>100%</strong><span>합법·무료 열람</span></li>
@@ -160,23 +160,63 @@
     </div>
   </div>
 
-  <!-- ============ 베스트셀러 ============ -->
+  <!-- ============ 베스트셀러 (실시간·이주·이달) ============ -->
   <section class="section best" id="bestsellers">
     <div class="wrap">
-      <header class="section-head">
+      <header class="section-head best-head">
         <div>
-          <p class="section-kicker">Bestsellers · 지금 읽히는 책</p>
-          <h2>요즘 한국에서 가장 많이 읽히는 책</h2>
+          <p class="section-kicker">Live Charts · 실시간 베스트셀러</p>
+          <h2>지금 서점에서 가장 많이 팔리는 책</h2>
+          <p class="best-stamp" id="bestStamp"><span class="live-dot" aria-hidden="true"></span><span id="bestUpdated">오늘 순위를 받아 오는 중…</span></p>
         </div>
-        <p class="section-note">교보문고·예스24·알라딘의 2026년 11~12월 베스트셀러에서 소설·경제·자기계발·인문·에세이 30권을 골랐습니다. 카드를 누르면 핵심 포인트와 출판 정보, 무료 대출 링크가 열립니다.</p>
+        <p class="section-note">알라딘 국내도서 베스트 <b>실시간(일간)·이주·이달 각 100위</b>입니다. 순위는 매일 오전 7시에 자동으로 새로 받아 오고, 카드를 누르면 요약(서가에 있는 책) 또는 책 소개와 <b>전자책 대출 링크</b>가 열립니다.</p>
       </header>
-      <div class="best-toolbar">
+
+      <div class="best-charts" id="bestChartsWrap">
+      <div class="best-tabs" id="bestTabs" role="tablist" aria-label="베스트셀러 차트">
+        <button type="button" class="best-tab is-active" data-chart="live" role="tab" aria-selected="true"><span class="bt-icon">🔥</span> 실시간 <em>일간</em></button>
+        <button type="button" class="best-tab" data-chart="week" role="tab" aria-selected="false"><span class="bt-icon">📅</span> 이주의 <em>1주</em></button>
+        <button type="button" class="best-tab" data-chart="month" role="tab" aria-selected="false"><span class="bt-icon">🏆</span> 이달의 <em>1달</em></button>
+      </div>
+
+      <div class="best-saved" id="savedBar" role="status">
+        <span class="saved-emoji" aria-hidden="true">💸</span>
+        <p>지금까지 <b id="savedTotal">0원</b> 책값 아꼈어요<span class="saved-sub" id="savedSub">읽은 책에 ‘읽었어요’를 표시하면 쌓입니다</span></p>
+        <button type="button" class="saved-go" id="savedGo">내 서재에서 보기 →</button>
+      </div>
+
+      <div class="best-bar">
+        <div class="best-seg" id="bestRange" role="group" aria-label="보여 줄 순위">
+          <button type="button" data-range="20" class="is-active" aria-pressed="true">TOP 20</button>
+          <button type="button" data-range="50" aria-pressed="false">TOP 50</button>
+          <button type="button" data-range="100" aria-pressed="false">TOP 100</button>
+        </div>
+        <label class="best-find">
+          <span class="sr-only">차트 안에서 책 찾기</span>
+          <input type="search" id="bestSearch" placeholder="이 차트에서 제목·저자 찾기" autocomplete="off">
+        </label>
+        <p class="result-count" id="bestCount" aria-live="polite">—</p>
+      </div>
+
+      <div class="grid rank-grid" id="chartGrid"></div>
+      <p class="empty" id="chartEmpty" hidden>이 차트에는 아직 순위가 없습니다. 잠시 뒤 새로 고쳐 주세요.</p>
+
+      <div class="best-more" id="bestMoreRow" hidden>
+        <button type="button" class="btn ghost" id="bestMore">다음 20권 더 보기</button>
+      </div>
+      </div><!-- /best-charts -->
+
+      <!-- 엄선 요약 30권 (분류 필터 '베스트셀러'에서 열림) -->
+      <div class="best-curated" id="bestCurated" hidden>
+        <h3 class="curated-title">열린서재가 고른 베스트셀러 요약</h3>
+        <p class="curated-note">순위와 별개로, 분야별 대표 도서 30권은 세 줄 요약과 핵심 포인트를 붙여 두었습니다.</p>
         <div class="chips best-chips" id="bestFields" role="group" aria-label="베스트셀러 분야"></div>
         <p class="result-count" id="bestCount" aria-live="polite">30권</p>
+        <div class="grid best-grid" id="bestGrid"></div>
+        <p class="empty best-empty" id="bestEmpty" hidden>이 분야에는 아직 베스트셀러가 없습니다. 분야를 바꾸거나 검색어를 지워 보세요.</p>
       </div>
-      <div class="grid best-grid" id="bestGrid"></div>
-      <p class="empty best-empty" id="bestEmpty" hidden>이 분야에는 아직 베스트셀러가 없습니다. 분야를 바꾸거나 검색어를 지워 보세요.</p>
-      <p class="best-foot">순위·서지 정보는 각 서점의 공개 베스트셀러 목록(2026-12-07 확인)을 기준으로 정리했으며, 소개와 요약은 열린서재가 직접 작성했습니다. 원문은 게재하지 않습니다.</p>
+
+      <p class="best-foot" id="bestFoot">순위·서지 정보는 알라딘 국내도서 베스트 공개 목록(실시간=일간 ‘어제 베스트’, 이주=주간, 이달=월간)을 그대로 옮겼습니다. 책 소개·키워드·요약은 열린서재가 직접 쓰며 원문은 게재하지 않습니다. 순위는 매일 오전 7시(한국시간) 자동 갱신됩니다.</p>
     </div>
   </section>
 
@@ -303,6 +343,25 @@
         </div>
         <p class="section-note">찜한 책과 읽던 책이 저장됩니다. 브라우저를 닫아도 이 기기에서는 그대로 남아 있습니다.</p>
       </header>
+      <div class="shelf-money" id="shelfMoney">
+        <div class="money-main">
+          <p class="money-label">💸 아낀 책값</p>
+          <strong id="savedTotalShelf">0원</strong>
+          <p class="money-sub" id="savedCountShelf">읽은 책에 ‘읽었어요’를 표시하면 정가만큼 쌓입니다.</p>
+        </div>
+        <ul class="money-list" id="savedList"></ul>
+      </div>
+      <div class="home-lib" id="homeLibBox">
+        <div class="home-lib-head">
+          <strong>내 지역 전자도서관 고정</strong>
+          <span>한 번 고르면 모든 책 상세에서 이 도서관이 1순위로 나옵니다</span>
+        </div>
+        <label class="home-lib-pick">
+          <span class="sr-only">내 지역 도서관</span>
+          <select id="homeLibSelect"></select>
+        </label>
+        <a class="home-lib-go" id="homeLibGo" href="https://elib.gyeongnam.go.kr/" target="_blank" rel="noopener">고정한 도서관 열기 →</a>
+      </div>
       <div class="shelf-tabs" role="tablist" aria-label="내 서재 보기">
         <button type="button" class="tab is-active" data-shelf="fav" role="tab" aria-selected="true">찜한 책</button>
         <button type="button" class="tab" data-shelf="reading" role="tab" aria-selected="false">읽는 중</button>
@@ -511,6 +570,10 @@
       <section class="block">
         <h3>공공 전자도서관에서 무료로 빌려보기</h3>
         <p class="loan-hint" id="loanHint"></p>
+        <div class="home-pin" id="sheetHomePin">
+          <span class="home-pin-label">📍 내 지역 도서관</span>
+          <select id="sheetHomeLibSelect" aria-label="내 지역 도서관 선택"></select>
+        </div>
         <div class="quick-loans">
           <a class="quick-loan gn" id="sheetElib" href="https://elib.gyeongnam.go.kr/" target="_blank" rel="noopener">
             <span class="quick-loan-mark">경남</span>
@@ -543,6 +606,7 @@
       </section>
     </div>
     <div class="sheet-footer">
+      <button type="button" class="btn ghost" id="sheetRead">읽었어요</button>
       <button type="button" class="btn ghost" id="sheetLoanRecord">빌린 책에 기록하기</button>
       <button type="button" class="btn primary" id="sheetFav">내 서재에 담기</button>
     </div>
@@ -550,6 +614,44 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ 순위권 책 상세 ============ -->
+<div class="ranksheet" id="rankSheet" role="dialog" aria-modal="true" aria-labelledby="rankTitle" hidden>
+  <div class="ranksheet-backdrop" data-close="rank"></div>
+  <div class="ranksheet-panel" role="document">
+    <button type="button" class="icon-btn round ranksheet-close" id="rankClose" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <div class="ranksheet-body">
+      <div class="rank-badges" id="rankBadges"></div>
+      <h2 id="rankTitle"></h2>
+      <p class="ranksheet-meta" id="rankMeta"></p>
+      <div class="rank-tags" id="rankTags"></div>
+
+      <section class="rank-block" id="rankIntroBlock">
+        <p class="rank-intro" id="rankIntro"></p>
+      </section>
+
+      <section class="rank-block">
+        <h3>📚 전자책으로 빌려 읽기</h3>
+        <p class="rank-loan-hint" id="rankLoanHint"></p>
+        <div class="rank-loans" id="rankLoans"></div>
+        <p class="rank-loan-note">도서관 회원 가입(본인 인증) 후 무료로 대출합니다. 제목이 검색창에 자동으로 채워져 열리고, 검색을 지원하지 않는 도서관은 제목을 클립보드에 복사해 드립니다.</p>
+      </section>
+
+      <section class="rank-block">
+        <h3>🛒 종이책·가격 보기</h3>
+        <div class="rank-shops" id="rankShops"></div>
+      </section>
+    </div>
+    <div class="ranksheet-foot">
+      <button type="button" class="btn ghost" id="rankFav">찜하기</button>
+      <button type="button" class="btn ghost" id="rankRead">읽었어요</button>
+      <button type="button" class="btn primary" id="rankOpenShelf" hidden>요약 보기</button>
+    </div>
+  </div>
+</div>
+
 
 <script src="data/library.js"></script>
 <script src="data/libraries.js"></script>

@@ -1302,3 +1302,155 @@ ul,ol{margin:0;padding:0;list-style:none}
 @media (max-width:420px){
   .mstat{right:10px;bottom:10px;left:10px;width:auto}
 }
+
+/* ================================================= 실시간·이주·이달 베스트셀러 (v2) */
+.best-head .best-stamp{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:5px 11px;border:1px solid var(--line-strong);border-radius:99px;background:var(--card);font-size:12px;color:var(--ink-soft);font-weight:600}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#c0392b;box-shadow:0 0 0 0 rgba(192,57,43,.55);animation:livedot 2.2s infinite}
+@keyframes livedot{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}70%{box-shadow:0 0 0 7px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+.best-tabs{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.best-tabs::-webkit-scrollbar{display:none}
+.best-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);font-size:14px;font-weight:700;color:var(--ink-soft);transition:.16s}
+.best-tab .bt-icon{font-size:15px}
+.best-tab em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);background:var(--paper-deep);border-radius:6px;padding:2px 6px}
+.best-tab:hover{border-color:var(--green-mid);color:var(--ink)}
+.best-tab.is-active{background:var(--green);border-color:var(--green);color:#f6f1e7}
+.best-tab.is-active em{background:rgba(246,241,231,.18);color:#f0e6d3}
+.best-saved{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border:1px dashed var(--line-strong);border-radius:13px;background:linear-gradient(180deg,#fdf7e8,#fbf1dc)}
+.saved-emoji{font-size:20px;line-height:1}
+.best-saved p{margin:0;font-size:13.5px;color:var(--ink-soft);flex:1;min-width:180px}
+.best-saved p b{font-family:var(--serif);font-size:17px;color:var(--green);margin-right:2px}
+.saved-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.saved-go{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--green);border:1px solid var(--line-strong);border-radius:9px;padding:7px 11px;background:var(--card)}
+.saved-go:hover{background:var(--green);color:#f6f1e7;border-color:var(--green)}
+.best-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.best-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--card)}
+.best-seg button{padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--ink-soft);border-right:1px solid var(--line)}
+.best-seg button:last-child{border-right:0}
+.best-seg button.is-active{background:var(--green);color:#f6f1e7}
+.best-find{flex:1;min-width:170px;max-width:340px;position:relative}
+.best-find input{width:100%;height:38px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);padding:0 12px;font-size:13px;color:var(--ink);font-family:inherit}
+.best-find input::placeholder{color:#a59c8c}
+.best-bar .result-count{margin:0 0 0 auto}
+.rank-grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px}
+.rank-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:15px 13px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);transition:.16s}
+.rank-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.rank-num{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 7px;border-radius:8px;font-size:12.5px;font-weight:800;font-family:var(--serif);color:#fff;background:var(--green);letter-spacing:0}
+.rank-card[data-chart="live"] .rank-num{background:linear-gradient(135deg,#c0392b,#8e2b20)}
+.rank-card[data-chart="week"] .rank-num{background:linear-gradient(135deg,#2a5a4a,#173e33)}
+.rank-card[data-chart="month"] .rank-num{background:linear-gradient(135deg,#b0863f,#8a6320)}
+.rank-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rank-others{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rank-others span{font-size:9px;font-weight:700;color:var(--muted);background:var(--paper-deep);border-radius:5px;padding:2px 5px;white-space:nowrap}
+.rank-title{font-family:var(--serif);font-size:14.5px;line-height:1.34;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rank-meta{font-size:10.8px;line-height:1.45;color:var(--muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rank-blurb{font-size:11.6px;line-height:1.55;color:var(--ink-soft);margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.rank-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.rank-tags .tag{font-size:9.5px;padding:2px 6px;border-radius:5px}
+.rank-has{font-size:9.5px;font-weight:700;color:#6a4c17;background:var(--gold-soft);border-radius:5px;padding:2px 6px;display:inline-block}
+.rank-foot{display:flex;gap:5px;align-items:center;padding-top:8px;margin-top:auto}
+.rank-foot .btn.primary{flex:1;padding:7px 6px;font-size:11.3px;border-radius:8px;white-space:nowrap}
+.rank-foot .fav{flex:0 0 auto;width:29px;height:29px;border-radius:8px}
+.rank-foot .fav svg{width:14px;height:14px}
+.rank-foot .loan-mini{flex:0 0 auto;width:29px;height:29px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line-strong);background:var(--paper);color:var(--green-mid)}
+.rank-foot .loan-mini svg{width:14px;height:14px}
+.rank-foot .loan-mini:hover{background:var(--green);color:#f6f1e7;border-color:var(--green)}
+.best-more{display:flex;justify-content:center;margin:22px 0 0}
+.best-more .btn{padding:11px 26px;font-size:13px}
+.shelf-money{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:start;margin:0 0 16px;padding:18px 20px;border:1px solid var(--line-strong);border-radius:15px;background:linear-gradient(180deg,#fdf7e8,#fbf1dc)}
+.money-label{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--gold)}
+.money-main strong{display:block;font-family:var(--serif);font-size:31px;line-height:1.15;color:var(--green);margin:4px 0 5px}
+.money-sub{margin:0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.money-list{display:grid;gap:5px;max-height:168px;overflow:auto}
+.money-list li{display:flex;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:rgba(255,253,248,.85);border:1px solid var(--line);font-size:11.5px}
+.money-list li b{font-weight:600;font-family:var(--sans);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.money-list li span{flex:0 0 auto;color:var(--gold);font-weight:700}
+.money-list .money-empty{justify-content:flex-start;color:var(--muted);background:none;border:0;padding:2px}
+.home-lib{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:13px 16px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.home-lib-head{flex:1;min-width:200px}
+.home-lib-head strong{display:block;font-size:12.5px;color:var(--ink)}
+.home-lib-head span{font-size:11px;color:var(--muted)}
+.home-lib-pick select,.home-pin select{height:36px;border:1px solid var(--line-strong);border-radius:9px;background:var(--paper);font-family:inherit;font-size:12.5px;color:var(--ink);padding:0 9px;max-width:100%}
+.home-lib-go{font-size:11.5px;font-weight:700;color:var(--green);border:1px solid var(--line-strong);border-radius:9px;padding:8px 11px;background:var(--paper)}
+.home-lib-go:hover{background:var(--green);color:#f6f1e7;border-color:var(--green)}
+.home-pin{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:10px;background:linear-gradient(180deg,#fdf7e8,#faf3e3)}
+.home-pin-label{font-size:11px;font-weight:800;color:var(--gold);white-space:nowrap}
+.home-pin select{height:32px;flex:1;min-width:150px;background:var(--card)}
+/* 순위권 책 상세 시트 */
+.ranksheet{position:fixed;inset:0;z-index:120}
+.ranksheet[hidden]{display:none!important}
+.ranksheet-backdrop{position:absolute;inset:0;background:rgba(18,26,22,.52);backdrop-filter:blur(3px)}
+.ranksheet-panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:0 -18px 60px -20px rgba(20,30,25,.5);animation:up .24s ease-out}
+@keyframes up{from{transform:translate(-50%,14px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+.ranksheet-close{position:absolute;right:14px;top:14px;z-index:3}
+.ranksheet-body{overflow:auto;padding:26px 26px 8px;flex:1}
+.rank-badges{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding-right:46px}
+.rank-badges span{font-size:11px;font-weight:800;color:#fff;border-radius:8px;padding:4px 9px;background:var(--green)}
+.rank-badges span.b-live{background:linear-gradient(135deg,#c0392b,#8e2b20)}
+.rank-badges span.b-week{background:linear-gradient(135deg,#2a5a4a,#173e33)}
+.rank-badges span.b-month{background:linear-gradient(135deg,#b0863f,#8a6320)}
+.ranksheet-body h2{font-size:23px;line-height:1.34;margin:0 0 7px;padding-right:40px}
+.ranksheet-meta{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.rank-tags{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 16px}
+.rank-block{margin:0 0 20px;padding:16px 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:13px}
+.rank-block h3{margin:0 0 9px;font-size:13.5px;color:var(--green)}
+.rank-intro{margin:0;font-size:13.4px;line-height:1.78;color:var(--ink-soft);white-space:pre-line}
+.rank-loan-hint{margin:0 0 10px;font-size:11.8px;color:var(--muted);line-height:1.6}
+.rank-loans{display:grid;gap:7px}
+.rank-loan{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);transition:.15s}
+.rank-loan:hover{border-color:var(--green-mid);background:var(--green-soft)}
+.rank-loan.is-home{border-color:var(--gold);background:linear-gradient(180deg,#fdf7e8,#faf1de);box-shadow:0 1px 0 var(--gold-soft)}
+.rank-loan-mark{flex:0 0 auto;min-width:38px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--green);color:#f6f1e7;font-size:10.5px;font-weight:800}
+.rank-loan.is-home .rank-loan-mark{background:var(--gold)}
+.rank-loan-text{flex:1;min-width:0}
+.rank-loan-text strong{display:block;font-size:12.6px;color:var(--ink);line-height:1.4}
+.rank-loan-text em{font-style:normal;display:block;font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+.rank-loan-arrow{flex:0 0 auto;color:var(--muted);font-size:15px}
+.rank-loan-note{margin:11px 0 0;font-size:10.6px;line-height:1.6;color:var(--muted)}
+.rank-shops{display:flex;gap:7px;flex-wrap:wrap}
+.rank-shops a{font-size:11.6px;font-weight:700;padding:8px 12px;border-radius:9px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink-soft)}
+.rank-shops a:hover{background:var(--green);color:#f6f1e7;border-color:var(--green)}
+.ranksheet-foot{display:flex;gap:7px;padding:13px 20px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.ranksheet-foot .btn{flex:1;padding:12px 8px;font-size:13px;border-radius:10px}
+.ranksheet-foot .btn.primary{flex:1.4}
+@media (min-width:721px){
+  .ranksheet-panel{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:20px;max-height:88vh}
+  @keyframes up{from{transform:translate(-50%,-46%);opacity:.4}to{transform:translate(-50%,-50%);opacity:1}}
+}
+@media (max-width:900px){
+  .shelf-money{grid-template-columns:1fr}
+  .money-list{max-height:132px}
+}
+@media (max-width:760px){
+  .rank-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (max-width:560px){
+  .best-tab{padding:9px 13px;font-size:13px}
+  .best-tab em{display:none}
+  .best-bar{gap:8px}
+  .best-seg{flex:1;display:flex}
+  .best-seg button{flex:1;padding:8px 0;font-size:11.5px}
+  .best-find{order:3;flex:1 1 100%;max-width:none}
+  .best-bar .result-count{margin-left:auto}
+  .rank-card{padding:12px 10px 9px;gap:4px}
+  .rank-num{min-width:26px;height:23px;font-size:11.5px;border-radius:7px}
+  .rank-others span{font-size:8px;padding:1px 4px}
+  .rank-title{font-size:12.6px;line-height:1.32}
+  .rank-meta{font-size:9.6px}
+  .rank-blurb{font-size:10.6px;line-height:1.5;-webkit-line-clamp:2}
+  .rank-has{font-size:8.6px;padding:1px 5px}
+  .rank-foot .btn.primary{padding:6px 4px;font-size:10.4px}
+  .rank-foot .fav,.rank-foot .loan-mini{width:26px;height:26px;border-radius:7px}
+  .rank-foot .fav svg,.rank-foot .loan-mini svg{width:12px;height:12px}
+  .ranksheet-body{padding:22px 16px 6px}
+  .ranksheet-body h2{font-size:20px}
+  .money-main strong{font-size:26px}
+}
+
+/* 엄선 요약 30권 · 찜 카드 */
+.best-curated{margin-top:4px}
+.curated-title{font-size:18px;margin:0 0 6px}
+.curated-note{margin:0 0 16px;font-size:12px;color:var(--muted)}
+.rank-num.rank-fav{background:linear-gradient(135deg,#8a6b9a,#5c4467);font-size:11px}
+.loan-link.home-first{border-color:var(--gold);background:linear-gradient(180deg,#fdf7e8,#faf1de)}
+.loan-link.home-first .loan-mark{background:var(--gold);color:#fff}
+.btn.ghost.is-on{background:var(--green);color:#f6f1e7;border-color:var(--green)}

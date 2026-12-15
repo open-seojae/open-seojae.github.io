@@ -1,0 +1,73 @@
+name: 베스트셀러 자동 갱신 (매일 07:00 KST)
+
+# data/bestsellers.json 을 알라딘 국내도서 베스트(일간·주간·월간)에서 다시 받아 옵니다.
+# 사이트는 이 JSON 만 읽으므로, 이 워크플로가 성공하면 열린서재 순위가 저절로 새로워집니다.
+
+on:
+  schedule:
+    - cron: '0 22 * * *' # 22:00 UTC = 다음 날 07:00 Asia/Seoul
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '저장하지 않고 수집만 확인'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bestsellers-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 순위 수집 (실시간·이주·이달 각 100권)
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/fetch_bestsellers.py --dry-run
+          else
+            python scripts/fetch_bestsellers.py
+          fi
+
+      - name: 변경분 커밋·푸시
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "open-seojae-bot"
+          git config user.email "wkdghals5+library@gmail.com"
+          if git diff --quiet -- data/bestsellers.json; then
+            echo "순위 변동 없음 — 커밋하지 않습니다."
+            exit 0
+          fi
+          git add data/bestsellers.json
+          git commit -m "chore(bestsellers): $(date -u +%Y-%m-%d) 실시간·이주·이달 순위 자동 갱신"
+          git push origin HEAD:main
+          echo "완료 — 커밋 $(git rev-parse --short HEAD)"
+
+      - name: 결과 요약
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          p = 'data/bestsellers.json'
+          if not os.path.exists(p):
+              print('bestsellers.json 없음'); raise SystemExit(0)
+          d = json.load(open(p, encoding='utf-8'))
+          print('기준:', d.get('updatedAtLabel'))
+          for c in d.get('charts', []):
+              items = c.get('items', [])
+              print(f"  {c.get('label')}: {len(items)}권 · 1위 {items[0]['title'] if items else '-'}")
+          if d.get('partial'):
+              print('일부 차트 실패(직전 데이터 유지):', d['partial'])
+          PY
