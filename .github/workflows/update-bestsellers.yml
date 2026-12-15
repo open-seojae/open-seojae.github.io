@@ -46,11 +46,11 @@ jobs:
         run: |
           git config user.name "open-seojae-bot"
           git config user.email "wkdghals5+library@gmail.com"
-          if git diff --quiet -- data/bestsellers.json; then
+          git add -- data/bestsellers.json
+          if git diff --cached --quiet -- data/bestsellers.json; then
             echo "순위 변동 없음 — 커밋하지 않습니다."
             exit 0
           fi
-          git add data/bestsellers.json
           git commit -m "chore(bestsellers): $(date -u +%Y-%m-%d) 실시간·이주·이달 순위 자동 갱신"
           git push origin HEAD:main
           echo "완료 — 커밋 $(git rev-parse --short HEAD)"
