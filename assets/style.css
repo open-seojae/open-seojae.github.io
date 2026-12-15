@@ -1454,3 +1454,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .loan-link.home-first{border-color:var(--gold);background:linear-gradient(180deg,#fdf7e8,#faf1de)}
 .loan-link.home-first .loan-mark{background:var(--gold);color:#fff}
 .btn.ghost.is-on{background:var(--green);color:#f6f1e7;border-color:var(--green)}
+
+/* 베스트셀러 섹션 앵커 이동 — 고정 헤더+필터바에 제목이 가리지 않도록 */
+#bestsellers{scroll-margin-top:186px}
+@media (max-width:760px){#bestsellers{scroll-margin-top:132px}}
