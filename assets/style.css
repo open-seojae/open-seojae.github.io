@@ -1444,10 +1444,11 @@ ul,ol{margin:0;padding:0;list-style:none}
   .ranksheet-body{padding:22px 16px 6px}
   .ranksheet-body h2{font-size:20px}
   .money-main strong{font-size:26px}
+  .best-curated{margin-top:24px;padding-top:20px}
 }
 
-/* 엄선 요약 30권 · 찜 카드 */
-.best-curated{margin-top:4px}
+/* 엄선 요약 35권 · 찜 카드 */
+.best-curated{margin-top:34px;padding-top:26px;border-top:1px dashed var(--line-strong)}
 .curated-title{font-size:18px;margin:0 0 6px}
 .curated-note{margin:0 0 16px;font-size:12px;color:var(--muted)}
 .rank-num.rank-fav{background:linear-gradient(135deg,#8a6b9a,#5c4467);font-size:11px}
